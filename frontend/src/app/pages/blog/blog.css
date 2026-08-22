@@ -1,0 +1,181 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f5f2ec;
+  color: #111;
+}
+
+
+/* ---------- Navigation ---------- */
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding: 24px 60px;
+
+  border-bottom: 1px solid #ddd6cb;
+}
+
+.logo {
+  color: #111;
+  text-decoration: none;
+
+  font-size: 20px;
+  font-weight: bold;
+  letter-spacing: 3px;
+}
+
+.nav-links {
+  display: flex;
+  gap: 24px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: #333;
+  font-size: 14px;
+}
+
+.nav-links a:hover {
+  color: #8b2e2e;
+}
+
+
+/* ---------- Header ---------- */
+
+.page-header {
+  padding: 100px 10% 70px;
+}
+
+.eyebrow {
+  color: #8b2e2e;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 3px;
+}
+
+.page-header h1 {
+  font-size: clamp(60px, 8vw, 100px);
+  margin: 20px 0;
+}
+
+.page-header p:last-child {
+  max-width: 600px;
+  color: #666;
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+
+/* ---------- Blog ---------- */
+
+.blog-section {
+  padding: 0 10% 100px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.blog-card {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+
+  background: #faf8f4;
+
+  border: 1px solid #d8d1c7;
+}
+
+.blog-image {
+  min-height: 260px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #ddd6cb;
+
+  color: #777;
+  letter-spacing: 3px;
+}
+
+.blog-content {
+  padding: 40px;
+}
+
+.blog-date {
+  color: #8b2e2e;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.blog-content h2 {
+  font-size: 32px;
+  margin: 20px 0 12px;
+}
+
+.blog-content p {
+  color: #666;
+  line-height: 1.7;
+}
+
+.read-more {
+  display: inline-block;
+  margin-top: 20px;
+
+  color: #111;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.read-more:hover {
+  color: #8b2e2e;
+}
+
+
+/* ---------- Quote ---------- */
+
+.quote-section {
+  padding: 100px 10%;
+
+  background: #111;
+  color: white;
+
+  text-align: center;
+
+  font-size: 36px;
+}
+
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 800px) {
+
+  .navbar {
+    padding: 20px;
+  }
+
+  .nav-links {
+    display: none;
+  }
+
+  .page-header {
+    padding: 70px 25px 50px;
+  }
+
+  .blog-section {
+    padding: 0 25px 70px;
+  }
+
+  .blog-card {
+    grid-template-columns: 1fr;
+  }
+
+  .blog-content {
+    padding: 30px;
+  }
+
+}
