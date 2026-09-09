@@ -2,10 +2,47 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Portfolio</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Pragyasheel — discipline, ideas, and the road between them</title>
+    <meta
+      name="description"
+      content="The personal site of Pragyasheel: karate, business ideas argued like pitches, notes on why people behave the way they do, and a journal from the road."
+    />
+    <meta name="author" content="Pragyasheel" />
+    <meta name="theme-color" content="#f4f1ea" />
+
+    <!-- Open Graph / social sharing (SRS 38) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Pragyasheel" />
+    <meta property="og:title" content="Pragyasheel — discipline, ideas, and the road between them" />
+    <meta
+      property="og:description"
+      content="Karate, business ideas argued like pitches, notes on human behaviour, and a journal from the road."
+    />
+    <meta property="og:image" content="img/pragyasheel-portrait.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
+
+    <!--
+      Two working families: Newsreader for reading and display, Archivo for
+      structural/UI text. Noto Serif JP is requested separately because the
+      `text` parameter subsets an entire request - here it ships only the
+      handful of kanji used as section marks, which keeps it a few hundred
+      bytes rather than a full CJK face (SRS 37).
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500&text=%E5%BA%8F%E4%BA%BA%E9%81%93%E5%B8%AF%E8%A8%98%E7%AD%96%E8%A6%B3%E5%A5%BD%E5%B1%A5%E7%B8%81%E7%A9%BA%E9%BB%92%E9%96%93%E5%BF%83%E5%9E%8B%E6%AE%8B%E5%88%9D%E7%A8%BD%E5%8F%A4&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <app-root></app-root>

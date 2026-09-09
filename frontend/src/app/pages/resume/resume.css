@@ -1,0 +1,89 @@
+.intro__actions {
+  align-items: center;
+  margin-block-start: var(--s-7);
+}
+
+.pending {
+  font-family: var(--font-sans);
+  font-size: var(--t-small);
+  color: var(--sumi-faint);
+  max-width: 32ch;
+}
+
+.cv__summary {
+  max-width: var(--measure);
+  padding-block-end: var(--s-8);
+  border-block-end: var(--rule);
+}
+
+/* ---------- Blocks ----------
+   Section heading in the left margin, records in the right column - one
+   consistent shape for experience, education, skills and certifications. */
+
+.block {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: clamp(var(--s-5), 4vw, var(--s-8));
+  padding-block: var(--s-8);
+  border-block-end: var(--rule);
+}
+.block:last-child { border-block-end: 0; }
+
+.block__title {
+  font-family: var(--font-sans);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  color: var(--sumi-faint);
+  position: sticky;
+  top: 6rem;
+  align-self: start;
+}
+
+.block__body { display: grid; gap: var(--s-7); }
+
+.record {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: var(--s-5);
+}
+
+.record__period { padding-block-start: 0.35rem; }
+
+.record__org {
+  margin-block-start: var(--s-2);
+  font-size: var(--t-small);
+  color: var(--accent);
+}
+
+.record__detail,
+.bullets {
+  margin-block-start: var(--s-4);
+  max-width: 60ch;
+  color: var(--sumi-soft);
+  font-size: var(--t-small);
+}
+
+.bullets { display: grid; gap: var(--s-3); }
+
+.bullets__item {
+  padding-inline-start: var(--s-5);
+  position: relative;
+}
+
+/* A short rule instead of a bullet glyph, matching the rules used elsewhere. */
+.bullets__item::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0.75em;
+  width: 0.75rem;
+  height: 1px;
+  background: var(--sumi-faint);
+}
+
+@media (max-width: 860px) {
+  .block { grid-template-columns: 1fr; gap: var(--s-5); }
+  .block__title { position: static; }
+  .record { grid-template-columns: 1fr; gap: var(--s-2); }
+  .record__period { padding-block-start: 0; }
+}

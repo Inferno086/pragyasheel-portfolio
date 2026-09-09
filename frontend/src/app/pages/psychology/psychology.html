@@ -1,0 +1,54 @@
+<app-page-intro
+  [glyph]="mark.glyph"
+  [gloss]="mark.gloss"
+  title="Questions he has not finished answering."
+  standfirst="Each note states what he noticed, what he currently thinks, and where that thinking breaks. The last part is the reason the others are worth reading."
+/>
+
+<section class="band band--flush-top">
+  <div class="shell notes">
+    @for (note of notes(); track note.id) {
+      <article class="note">
+        <!-- Numbered by CSS counter so the markup carries no presentational
+             text and the numbering stays correct however the list changes. -->
+        <div class="note__index" aria-hidden="true"></div>
+
+        <div class="note__content">
+          <h2 class="note__question t-2">{{ note.question }}</h2>
+
+          <p class="note__confidence" [attr.data-confidence]="note.confidence">
+            {{ note.confidence }}
+          </p>
+
+          <dl class="stack">
+            <dt class="stack__label">What he noticed</dt>
+            <dd class="stack__value">{{ note.observation }}</dd>
+
+            <dt class="stack__label">Current guess</dt>
+            <dd class="stack__value">{{ note.hypothesis }}</dd>
+
+            @if (note.examples.length) {
+              <dt class="stack__label">Instances</dt>
+              <dd class="stack__value">
+                <ul class="examples">
+                  @for (example of note.examples; track example) {
+                    <li class="examples__item">{{ example }}</li>
+                  }
+                </ul>
+              </dd>
+            }
+
+            <dt class="stack__label stack__label--open">Where it breaks</dt>
+            <dd class="stack__value stack__value--open">{{ note.openQuestion }}</dd>
+          </dl>
+
+          @if (note.references.length) {
+            <p class="note__refs t-meta">
+              Read alongside: {{ note.references.join('; ') }}
+            </p>
+          }
+        </div>
+      </article>
+    }
+  </div>
+</section>

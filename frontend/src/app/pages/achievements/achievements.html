@@ -1,0 +1,64 @@
+<app-page-intro
+  [glyph]="mark.glyph"
+  [gloss]="mark.gloss"
+  title="One line, {{ spanLabel() }}."
+  standfirst="Belts, degrees and first customers on the same axis, because that is how they actually happened. The four marked in red are the ones that changed the direction."
+/>
+
+<section class="band band--flush-top">
+  <div class="shell">
+    <!--
+      A filter, not navigation: `aria-pressed` tells assistive technology which
+      option is currently applied.
+    -->
+    <div class="filters" role="group" aria-label="Filter the timeline by category">
+      @for (option of filters(); track option) {
+        <button
+          type="button"
+          class="filters__btn"
+          [class.is-on]="filter() === option"
+          [attr.aria-pressed]="filter() === option"
+          (click)="select(option)"
+        >
+          {{ option }}
+        </button>
+      }
+    </div>
+
+    <!-- The count changes as the filter changes; announced politely so a
+         screen-reader user knows the list updated. -->
+    <p class="count t-meta" aria-live="polite">
+      {{ visible().length }} of {{ achievements().length }} milestones
+    </p>
+
+    <ol class="line">
+      @for (item of visible(); track item.id; let i = $index) {
+        <li class="entry" [class.entry--pivotal]="item.pivotal" [appReveal]="i">
+          <div class="entry__rail" aria-hidden="true">
+            <span class="entry__dot"></span>
+          </div>
+
+          <div class="entry__body">
+            <p class="entry__meta">
+              <span class="entry__year t-figure">{{ item.period }}</span>
+              <span class="entry__cat">{{ item.category }}</span>
+            </p>
+
+            <h2 class="entry__title t-3">{{ item.title }}</h2>
+            <p class="entry__desc">{{ item.description }}</p>
+
+            @if (item.note) {
+              <p class="entry__note">{{ item.note }}</p>
+            }
+          </div>
+        </li>
+      }
+    </ol>
+
+    @if (visible().length === 0) {
+      <p class="empty">
+        Nothing in this category yet. Choose “All” to see the whole line.
+      </p>
+    }
+  </div>
+</section>

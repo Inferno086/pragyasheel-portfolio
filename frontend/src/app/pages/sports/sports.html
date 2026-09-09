@@ -1,113 +1,116 @@
-<nav class="navbar">
+<app-page-intro
+  [glyph]="mark.glyph"
+  [gloss]="mark.gloss"
+  title="The oldest thing in his life."
+  standfirst="Longer than any friendship, any job, or any idea on this site. People assume the interesting part is the fighting."
+>
+  <dl class="facts">
+    <div class="facts__item">
+      <dt class="t-meta">Style</dt>
+      <dd class="t-figure">{{ karate().style }}</dd>
+    </div>
+    <div class="facts__item">
+      <dt class="t-meta">Rank</dt>
+      <dd class="t-figure">{{ karate().currentRank }}</dd>
+    </div>
+    <div class="facts__item">
+      <dt class="t-meta">Training since</dt>
+      <dd class="t-figure">{{ karate().yearsTraining }} years</dd>
+    </div>
+  </dl>
+</app-page-intro>
 
-  <a routerLink="/" class="logo">
-    PRAGYASHIL
-  </a>
 
-  <div class="nav-links">
-    <a routerLink="/">Home</a>
-    <a routerLink="/blog">Blog</a>
-    <a routerLink="/sports">Karate & Sports</a>
+<section class="band band--flush-top">
+  <!-- The measure is set on an inner element, not on .shell itself: .shell
+       centres its own box, so constraining its width would centre the text
+       instead of keeping it on the left axis. -->
+  <div class="shell">
+    <div class="opening">
+      @for (paragraph of karate().opening; track $index) {
+        <p class="opening__para">{{ paragraph }}</p>
+      }
+    </div>
   </div>
+</section>
 
-</nav>
 
+<!-- The belt ladder: the page's centrepiece, and the system the whole site
+     borrows its spine from. -->
+<section class="band band--ink">
+  <div class="shell">
+    <app-section-mark glyph="道" gloss="the order they came in" />
 
-<section class="hero">
+    <h2 class="t-1 ladder__title">Nine years to black, and it is not the end.</h2>
 
-  <div class="hero-text">
+    <ol class="ladder">
+      @for (step of karate().milestones; track step.id; let i = $index) {
+        <li class="step" [appReveal]="i">
+          <!-- Each bar draws out to its own width as the rank arrives, so the
+               ladder reads as something accumulating rather than a list. -->
+          <div class="step__bar draw" [attr.data-belt]="step.belt" aria-hidden="true"></div>
 
-    <p class="eyebrow">DISCIPLINE · MOVEMENT · JOURNEY</p>
+          <div class="step__text">
+            <p class="step__meta">
+              <span class="step__rank">{{ step.rank }}</span>
+              <span class="t-meta">{{ step.period }}</span>
+            </p>
+            <p class="step__desc">{{ step.description }}</p>
+          </div>
+        </li>
+      }
+    </ol>
 
-    <h1>
-      Karate<br>
-      & Sports
-    </h1>
-
-    <p>
-      A journey built through discipline, training,
-      competition and years of martial arts.
+    <p class="ladder__foot">
+      A black belt is old cloth. In most systems it marks the point at which a
+      student is considered ready to begin, which is a joke that stops being
+      funny about a year in.
     </p>
-
   </div>
-
-  <div class="hero-image">
-    KARATE PHOTO
-  </div>
-
 </section>
 
 
-<section class="karate-section">
+<!-- The terms. Four ideas, each with its practical translation. -->
+<section class="band">
+  <div class="shell">
+    <app-section-mark glyph="稽" gloss="what it taught him" />
 
-  <p class="section-label">THE JOURNEY</p>
+    <h2 class="t-1 measure-tight">Four words that turned out to be about everything else.</h2>
 
-  <h2>From training to black belt.</h2>
+    <div class="lessons">
+      @for (lesson of karate().lessons; track lesson.id) {
+        <article class="lesson">
+          <p class="lesson__term" aria-hidden="true">{{ lesson.term }}</p>
 
-  <p class="section-description">
-    A visual record of his journey through karate,
-    sports and physical discipline.
-  </p>
-
-
-  <div class="timeline">
-
-    <div class="timeline-item">
-
-      <span>01</span>
-
-      <div>
-        <h3>Started Karate</h3>
-
-        <p>
-          The beginning of a long journey into martial arts
-          and discipline.
-        </p>
-      </div>
-
+          <div class="lesson__body">
+            <h3 class="lesson__reading t-3">
+              {{ lesson.reading }}
+            </h3>
+            <p class="lesson__meaning">{{ lesson.meaning }}</p>
+            <p class="lesson__application">{{ lesson.application }}</p>
+          </div>
+        </article>
+      }
     </div>
-
-
-    <div class="timeline-item">
-
-      <span>02</span>
-
-      <div>
-        <h3>Training & Competitions</h3>
-
-        <p>
-          Years of training, learning techniques,
-          competing and improving.
-        </p>
-      </div>
-
-    </div>
-
-
-    <div class="timeline-item">
-
-      <span>03</span>
-
-      <div>
-        <h3>Black Belt</h3>
-
-        <p>
-          Reaching black belt after years of dedication
-          and practice.
-        </p>
-      </div>
-
-    </div>
-
   </div>
-
 </section>
 
 
-<section class="quote-section">
+<section class="band band--paper-deep">
+  <div class="shell gallery">
+    @for (photo of karate().gallery; track photo.src) {
+      <figure class="gallery__item">
+        <div class="frame">
+          <img [src]="photo.src" [alt]="photo.alt" width="1200" height="1600" loading="lazy" />
+        </div>
+        <figcaption class="frame-caption">{{ photo.caption }}</figcaption>
+      </figure>
+    }
 
-  <p>
-    “Discipline is built one day at a time.”
-  </p>
-
+    <blockquote class="pull">
+      <p class="t-1">
+        “Repetition is not the opposite of progress. It is the mechanism.”
+      </p>
+    </blockquote>
+  </div>
 </section>

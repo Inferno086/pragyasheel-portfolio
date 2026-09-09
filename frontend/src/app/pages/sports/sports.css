@@ -1,202 +1,156 @@
-:host {
-  display: block;
-  min-height: 100vh;
-  background: #f5f2ec;
-  color: #111;
+/* ---------- Facts under the intro ---------- */
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-8);
+  margin-block-start: var(--s-7);
+  padding-block-start: var(--s-5);
+  border-block-start: var(--rule);
 }
 
+.facts__item dd {
+  margin: var(--s-2) 0 0;
+  font-size: var(--t-3);
+}
 
-/* ---------- Navigation ---------- */
+/* ---------- Opening ---------- */
 
-.navbar {
-  display: flex;
-  justify-content: space-between;
+.opening { max-width: var(--measure); }
+
+.opening__para {
+  margin-block-end: var(--s-5);
+  color: var(--sumi-soft);
+}
+.opening__para:first-child {
+  font-size: var(--t-lead);
+  color: var(--sumi);
+}
+
+/* ---------- The belt ladder ---------- */
+
+.ladder__title {
+  max-width: 20ch;
+  margin-block-end: var(--s-8);
+}
+
+.ladder { display: grid; }
+
+.step {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: clamp(var(--s-5), 4vw, var(--s-8));
   align-items: center;
-
-  padding: 24px 60px;
-
-  border-bottom: 1px solid #ddd6cb;
+  padding-block: var(--s-5);
+  border-block-start: 1px solid var(--washi-edge);
 }
 
-.logo {
-  color: #111;
-  text-decoration: none;
-
-  font-size: 20px;
-  font-weight: bold;
-  letter-spacing: 3px;
+/* Each rank is a bar of its own colour. Widths step up so the ladder reads as
+   accumulation, not as a list. */
+.step__bar {
+  height: 0.5rem;
+  background: var(--belt-1);
+}
+.step__bar[data-belt='white']  { width: 24%; background: var(--belt-1); }
+.step__bar[data-belt='yellow'] { width: 36%; background: var(--belt-2); }
+.step__bar[data-belt='orange'] { width: 48%; background: var(--belt-3); }
+.step__bar[data-belt='green']  { width: 62%; background: var(--belt-4); }
+.step__bar[data-belt='blue']   { width: 76%; background: var(--belt-5); }
+.step__bar[data-belt='brown']  { width: 88%; background: var(--belt-6); }
+.step__bar[data-belt='black']  {
+  width: 100%;
+  background: var(--kuro);
+  box-shadow: inset 0 0 0 1px var(--on-kuro-soft);
 }
 
-.nav-links {
+.step__meta {
   display: flex;
-  gap: 24px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-4);
+  margin-block-end: var(--s-2);
 }
 
-.nav-links a {
-  text-decoration: none;
-  color: #333;
-  font-size: 14px;
+.step__rank { font-size: var(--t-3); }
+
+.step__desc {
+  font-size: var(--t-small);
+  color: var(--sumi-soft);
+  max-width: 54ch;
 }
 
-.nav-links a:hover {
-  color: #8b2e2e;
+.ladder__foot {
+  max-width: 52ch;
+  margin-block-start: var(--s-7);
+  padding-block-start: var(--s-5);
+  border-block-start: 1px solid var(--washi-edge);
+  font-size: var(--t-small);
+  color: var(--sumi-soft);
 }
 
+/* ---------- Lessons ---------- */
 
-/* ---------- Hero ---------- */
+.lessons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--s-8) var(--s-7);
+  margin-block-start: var(--s-8);
+}
 
-.hero {
-  min-height: 70vh;
+.lesson {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-5);
+  align-items: start;
+}
 
-  display: flex;
+/* The kanji is set large and quiet - it is the illustration for the entry. */
+.lesson__term {
+  font-family: var(--font-jp);
+  font-size: 2.75rem;
+  line-height: 1;
+  color: var(--washi-edge);
+}
+
+.lesson__reading {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.lesson__meaning {
+  margin-block: var(--s-3) var(--s-4);
+  font-size: var(--t-small);
+}
+
+.lesson__application {
+  font-size: var(--t-small);
+  color: var(--sumi-soft);
+  padding-block-start: var(--s-4);
+  border-block-start: var(--rule);
+}
+
+/* ---------- Gallery ---------- */
+
+.gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(var(--s-6), 5vw, var(--s-9));
   align-items: center;
-  justify-content: space-between;
-
-  gap: 60px;
-
-  padding: 80px 10%;
 }
 
-.hero-text {
-  max-width: 600px;
-}
+.gallery__item { margin: 0; }
 
-.eyebrow,
-.section-label {
-  color: #8b2e2e;
+.pull { margin: 0; }
+.pull p { max-width: 18ch; }
 
-  font-size: 12px;
-  font-weight: bold;
-  letter-spacing: 3px;
-}
+@media (max-width: 900px) {
+  .step { grid-template-columns: 1fr; gap: var(--s-4); }
+  .step__bar { height: 0.4rem; }
 
-.hero h1 {
-  font-size: clamp(60px, 8vw, 100px);
-  line-height: 0.95;
+  .lessons { grid-template-columns: 1fr; gap: var(--s-7); }
 
-  margin: 25px 0;
-}
+  .gallery { grid-template-columns: 1fr; }
+  .gallery__item { max-width: 24rem; }
 
-.hero-text p:last-child {
-  color: #666;
-
-  font-size: 18px;
-  line-height: 1.7;
-}
-
-.hero-image {
-  width: 380px;
-  height: 480px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background: #222;
-  color: #aaa;
-
-  letter-spacing: 3px;
-}
-
-
-/* ---------- Journey ---------- */
-
-.karate-section {
-  padding: 120px 10%;
-}
-
-.karate-section h2 {
-  font-size: 50px;
-  margin: 15px 0;
-}
-
-.section-description {
-  color: #666;
-  line-height: 1.7;
-  margin-bottom: 60px;
-}
-
-
-/* ---------- Timeline ---------- */
-
-.timeline {
-  max-width: 800px;
-
-  border-left: 2px solid #8b2e2e;
-
-  padding-left: 40px;
-}
-
-.timeline-item {
-  display: flex;
-  gap: 25px;
-
-  margin-bottom: 50px;
-}
-
-.timeline-item span {
-  color: #8b2e2e;
-
-  font-weight: bold;
-  letter-spacing: 2px;
-}
-
-.timeline-item h3 {
-  margin: 0 0 10px;
-
-  font-size: 26px;
-}
-
-.timeline-item p {
-  color: #666;
-  line-height: 1.7;
-}
-
-
-/* ---------- Quote ---------- */
-
-.quote-section {
-  padding: 120px 10%;
-
-  background: #111;
-  color: white;
-
-  text-align: center;
-
-  font-size: 40px;
-}
-
-
-/* ---------- Mobile ---------- */
-
-@media (max-width: 800px) {
-
-  .navbar {
-    padding: 20px;
-  }
-
-  .nav-links {
-    display: none;
-  }
-
-  .hero {
-    flex-direction: column;
-    align-items: flex-start;
-
-    padding: 60px 25px;
-  }
-
-  .hero-image {
-    width: 100%;
-    height: 350px;
-  }
-
-  .karate-section {
-    padding: 80px 25px;
-  }
-
-  .timeline {
-    padding-left: 25px;
-  }
-
+  .facts { gap: var(--s-6); }
 }

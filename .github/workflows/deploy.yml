@@ -1,0 +1,94 @@
+# Builds the Angular frontend and publishes it to GitHub Pages on every push
+# to main (SRS 32).
+#
+# ---------------------------------------------------------------------------
+# BEFORE THIS WORKS, DO TWO THINGS ON GITHUB
+#   1. Settings -> Pages -> Source: choose "GitHub Actions".
+#   2. Nothing else. The base href is worked out automatically below.
+#
+# PATHS
+#   The repository root is the `Code/` folder, so everything below is relative
+#   to that: the Angular app is in `frontend/`. If the repo root ever moves,
+#   the three paths to update are `working-directory`, `cache-dependency-path`
+#   and the artifact `path`.
+# ---------------------------------------------------------------------------
+
+name: Deploy frontend to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # Lets you re-run a deploy from the Actions tab without pushing anything.
+  workflow_dispatch:
+
+# The permissions the deploy action needs. Nothing more is granted.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# If two pushes land close together, let the newer one finish and cancel the
+# older run rather than deploying them out of order.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      # `npm ci` installs exactly what package-lock.json pins, which is what
+      # you want on a build machine.
+      - name: Install dependencies
+        run: npm ci
+
+      # --no-watch matters: without it the test runner stays open and the job
+      # hangs until the runner times out.
+      - name: Run tests
+        run: npm test -- --no-watch
+
+      # A project site is served from https://<user>.github.io/<repo>/, so
+      # every asset URL has to be prefixed with the repository name. Angular
+      # bakes that in at build time via --base-href.
+      - name: Build
+        run: npm run build -- --base-href "/${GITHUB_REPOSITORY#*/}/"
+
+      # GitHub Pages serves static files and knows nothing about the Angular
+      # router, so a reload on /about would 404. Serving the same app from
+      # 404.html lets the router pick the URL up and render the right page.
+      - name: Add SPA fallback
+        run: cp dist/portfolio/browser/index.html dist/portfolio/browser/404.html
+
+      # Stops Pages from running the output through Jekyll, which ignores
+      # files and folders beginning with an underscore.
+      - name: Disable Jekyll processing
+        run: touch dist/portfolio/browser/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist/portfolio/browser
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

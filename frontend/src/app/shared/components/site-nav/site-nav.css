@@ -1,0 +1,204 @@
+/* ---------- The bar ---------- */
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  /* Nearly opaque: at lower alpha the body text scrolling underneath ghosts
+     through the bar and the blur is not enough to settle it. */
+  background: color-mix(in srgb, var(--washi) 97%, transparent);
+  backdrop-filter: blur(8px);
+  border-block-end: var(--rule);
+}
+
+.bar__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--s-6);
+  min-height: 4.25rem;
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.links {
+  display: flex;
+  gap: var(--s-5);
+  margin-inline-start: auto;
+}
+
+.links__item {
+  font-family: var(--font-sans);
+  font-size: var(--t-small);
+  text-decoration: none;
+  color: var(--sumi-soft);
+  padding-block: var(--s-2);
+  border-block-end: 1px solid transparent;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.links__item:hover { color: var(--sumi); }
+
+/* The seal red marks where you are. */
+.links__item.is-active {
+  color: var(--sumi);
+  border-block-end-color: var(--accent);
+}
+
+.bar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-5);
+  margin-inline-start: var(--s-4);
+}
+
+.resume-link {
+  font-family: var(--font-sans);
+  font-size: var(--t-small);
+  text-decoration: none;
+  color: var(--sumi-soft);
+}
+.resume-link:hover { color: var(--sumi); }
+
+/* ---------- Index toggle ---------- */
+
+.index-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: var(--t-small);
+  font-weight: 500;
+}
+
+.index-toggle__glyph {
+  position: relative;
+  width: 1.125rem;
+  height: 0.6rem;
+}
+.index-toggle__glyph i {
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--sumi);
+  transition: transform var(--dur) var(--ease);
+}
+.index-toggle__glyph i:first-child { top: 0; }
+.index-toggle__glyph i:last-child  { bottom: 0; }
+
+.index-toggle__glyph.is-open i:first-child { transform: translateY(0.29rem) rotate(45deg); }
+.index-toggle__glyph.is-open i:last-child  { transform: translateY(-0.29rem) rotate(-45deg); }
+
+/* ---------- The index overlay ---------- */
+
+.index {
+  position: fixed;
+  inset: 4.25rem 0 0 0;
+  z-index: 70;
+  background: var(--washi);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.index__inner { padding-block: var(--s-7) var(--s-9); }
+
+.index__caption {
+  font-family: var(--font-sans);
+  font-size: var(--t-micro);
+  color: var(--sumi-faint);
+  margin-block-end: var(--s-6);
+}
+
+/* Two columns on wide screens; the list is long enough to warrant it. */
+.index__list {
+  display: grid;
+  gap: 0;
+}
+
+.index__row {
+  border-block-start: var(--rule);
+  /* Rows arrive in sequence. This is the site's one page-load flourish and
+     it only ever plays on deliberate user action. */
+  animation: row-in 420ms var(--ease) backwards;
+  animation-delay: calc(var(--row) * 34ms);
+}
+
+@keyframes row-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.entry {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-5);
+  padding-block: var(--s-5);
+  text-decoration: none;
+  transition: background-color var(--dur) var(--ease);
+}
+.entry:hover { background: var(--washi-deep); }
+
+.entry__glyph {
+  font-family: var(--font-jp);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--accent);
+  flex: none;
+  width: 1.6em;
+}
+
+.entry__text {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.entry__name {
+  font-size: var(--t-2);
+  line-height: 1.2;
+}
+.entry:hover .entry__name { color: var(--accent); }
+
+.entry__gloss {
+  font-family: var(--font-sans);
+  font-size: var(--t-micro);
+  color: var(--sumi-faint);
+}
+
+.entry__summary {
+  font-size: var(--t-small);
+  color: var(--sumi-soft);
+  max-width: 54ch;
+  line-height: 1.6;
+  margin-block-start: var(--s-2);
+}
+
+/* ---------- Narrow screens ----------
+   The bar collapses to wordmark + Index. Every route stays reachable through
+   the overlay, so nothing is lost by hiding the inline links. */
+
+@media (max-width: 900px) {
+  .links,
+  .resume-link { display: none; }
+
+  .bar__actions { margin-inline-start: auto; }
+
+  .entry { gap: var(--s-4); padding-block: var(--s-4); }
+  .entry__glyph { font-size: 1.25rem; }
+  .entry__name { font-size: var(--t-3); }
+  .entry__summary { font-size: var(--t-micro); }
+}
+
+@media (min-width: 1100px) {
+  .index__list {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--s-8);
+  }
+}

@@ -1,0 +1,48 @@
+<app-page-intro
+  [glyph]="mark.glyph"
+  [gloss]="mark.gloss"
+  title="The part with the least to prove."
+  standfirst="What he watches, reads, eats and rides toward. Listed without much defence, because none of it is here to make a case."
+/>
+
+<section class="band band--flush-top">
+  <div class="shell">
+    @for (group of groups(); track group.kind) {
+      <section class="group">
+        <h2 class="group__kind">{{ group.kind }}</h2>
+
+        <div class="group__items">
+          @for (interest of group.items; track interest.id) {
+            <article class="item">
+              <h3 class="item__name t-3">{{ interest.name }}</h3>
+              <p class="item__note">{{ interest.note }}</p>
+
+              @if (interest.picks.length) {
+                <ul class="picks">
+                  @for (pick of interest.picks; track pick) {
+                    <li class="picks__item">{{ pick }}</li>
+                  }
+                </ul>
+              }
+            </article>
+          }
+        </div>
+      </section>
+    }
+  </div>
+</section>
+
+<!--
+  The one easter egg on the site (SRS 47). Quiet, in keeping with the rest,
+  and a joke only someone who watches long-running anime will land on.
+-->
+<section class="band band--tight band--ink egg">
+  <div class="shell egg__inner">
+    <span class="egg__glyph" aria-hidden="true">好</span>
+    <p class="egg__line t-2">Still on episode one.</p>
+    <p class="egg__sub">
+      He has been saying this about the same series for four years. Nobody
+      believes him any more.
+    </p>
+  </div>
+</section>

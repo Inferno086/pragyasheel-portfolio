@@ -1,92 +1,65 @@
-<nav class="navbar">
+<app-page-intro
+  [glyph]="mark.glyph"
+  [gloss]="mark.gloss"
+  title="Months, written down as they happened."
+  standfirst="Roads, meals, training, and the occasional bad decision. Written in the first person, because unlike the rest of this site, it is his."
+/>
 
-  <a routerLink="/" class="logo">
-    PRAGYASHIL
-  </a>
+<section class="band band--flush-top">
+  <div class="shell entries">
+    @for (post of posts(); track post.id) {
+      <article class="post" [class.post--lead]="post.featured">
+        <header class="post__head">
+          <p class="post__meta t-meta">
+            <time [attr.datetime]="post.publishedOn">
+              {{ post.publishedOn | date: 'd MMMM yyyy' }}
+            </time>
+            <span class="post__dash" aria-hidden="true"></span>
+            {{ post.category }}
+            <span class="post__dash" aria-hidden="true"></span>
+            {{ post.readingMinutes }} min
+          </p>
 
-  <div class="nav-links">
-    <a routerLink="/">Home</a>
-    <a routerLink="/blog">Blog</a>
-    <a routerLink="/sports">Karate & Sports</a>
+          <h2 class="post__title" [class.t-1]="post.featured" [class.t-2]="!post.featured">
+            {{ post.title }}
+          </h2>
+        </header>
+
+        @if (post.coverImage) {
+          <figure class="post__figure">
+            <div class="frame">
+              <img
+                [src]="post.coverImage"
+                [alt]="post.coverAlt ?? ''"
+                width="1200"
+                height="900"
+                loading="lazy"
+              />
+            </div>
+          </figure>
+        }
+
+        <div class="post__body">
+          @for (paragraph of post.content; track $index) {
+            <p class="post__para">{{ paragraph }}</p>
+          }
+
+          @if (post.tags.length) {
+            <ul class="tag-row post__tags">
+              @for (tag of post.tags; track tag) {
+                <li class="tag">{{ tag }}</li>
+              }
+            </ul>
+          }
+        </div>
+      </article>
+    }
+
+    @if (posts().length === 0) {
+      <p class="empty">
+        Nothing written yet. The first entry goes up when there is something
+        worth saying.
+      </p>
+    }
   </div>
-
-</nav>
-
-
-<section class="page-header">
-
-  <p class="eyebrow">PERSONAL JOURNAL</p>
-
-  <h1>The Blog</h1>
-
-  <p>
-    Thoughts, experiences, stories and moments
-    documented along the journey.
-  </p>
-
-</section>
-
-
-<section class="blog-section">
-
-  <article class="blog-card">
-
-    <div class="blog-image">
-      IMAGE
-    </div>
-
-    <div class="blog-content">
-
-      <p class="blog-date">AUGUST 2026</p>
-
-      <h2>Welcome to the Journey</h2>
-
-      <p>
-        This will eventually become a collection of
-        monthly diaries, personal experiences and reflections.
-      </p>
-
-      <a href="#" class="read-more">
-        Read article →
-      </a>
-
-    </div>
-
-  </article>
-
-
-  <article class="blog-card">
-
-    <div class="blog-image">
-      IMAGE
-    </div>
-
-    <div class="blog-content">
-
-      <p class="blog-date">JULY 2026</p>
-
-      <h2>Another Chapter</h2>
-
-      <p>
-        More stories, thoughts and experiences will
-        eventually appear here.
-      </p>
-
-      <a href="#" class="read-more">
-        Read article →
-      </a>
-
-    </div>
-
-  </article>
-
-</section>
-
-
-<section class="quote-section">
-
-  <p>
-    “Every month is another chapter.”
-  </p>
-
 </section>

@@ -1,0 +1,128 @@
+/* ---------- Filters ---------- */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-block-end: var(--s-5);
+}
+
+.filters__btn {
+  padding: var(--s-2) var(--s-4);
+  background: none;
+  border: var(--rule);
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: var(--t-micro);
+  color: var(--sumi-soft);
+  transition: background-color var(--dur) var(--ease),
+              color var(--dur) var(--ease),
+              border-color var(--dur) var(--ease);
+}
+.filters__btn:hover { border-color: var(--sumi); color: var(--sumi); }
+
+.filters__btn.is-on {
+  background: var(--sumi);
+  border-color: var(--sumi);
+  color: var(--washi);
+}
+
+.count { margin-block-end: var(--s-7); }
+
+/* ---------- The line ---------- */
+
+.line { display: grid; }
+
+.entry {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: var(--s-5);
+}
+
+/* The continuous rule is drawn by the rail column, not by borders on each
+   entry, so it stays unbroken between them. */
+.entry__rail {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.entry__rail::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  background: var(--washi-edge);
+}
+
+/* The line should start and stop at the first and last dot, not run off. */
+.entry:first-child .entry__rail::before { inset-block-start: 0.75rem; }
+.entry:last-child  .entry__rail::before { inset-block-end: calc(100% - 0.75rem); }
+
+.entry__dot {
+  position: relative;
+  inset-block-start: 0.6rem;
+  width: 7px;
+  height: 7px;
+  background: var(--washi);
+  box-shadow: 0 0 0 1px var(--sumi-faint);
+}
+
+/* Turning points are filled with the seal colour and sit slightly larger. */
+.entry--pivotal .entry__dot {
+  width: 11px;
+  height: 11px;
+  inset-block-start: 0.45rem;
+  background: var(--accent);
+  box-shadow: none;
+}
+
+.entry__body { padding-block: var(--s-2) var(--s-8); }
+
+.entry__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-4);
+}
+
+.entry__year {
+  font-size: var(--t-small);
+  color: var(--sumi);
+}
+.entry--pivotal .entry__year { color: var(--accent); }
+
+.entry__cat {
+  font-family: var(--font-sans);
+  font-size: var(--t-micro);
+  color: var(--sumi-faint);
+}
+
+.entry__title { margin-block: var(--s-3) var(--s-3); }
+.entry--pivotal .entry__title { font-size: var(--t-2); }
+
+.entry__desc {
+  max-width: 56ch;
+  color: var(--sumi-soft);
+}
+
+/* An aside in his voice, set apart from the description. */
+.entry__note {
+  max-width: 48ch;
+  margin-block-start: var(--s-4);
+  padding-inline-start: var(--s-4);
+  border-inline-start: 2px solid var(--washi-edge);
+  font-style: italic;
+  font-size: var(--t-small);
+  color: var(--sumi-faint);
+}
+
+.empty {
+  padding-block: var(--s-8);
+  color: var(--sumi-soft);
+}
+
+@media (max-width: 620px) {
+  .entry { grid-template-columns: 1.5rem minmax(0, 1fr); gap: var(--s-4); }
+  .entry__body { padding-block-end: var(--s-7); }
+}

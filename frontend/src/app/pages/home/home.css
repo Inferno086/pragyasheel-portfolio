@@ -1,282 +1,215 @@
-/* ---------- Global ---------- */
-
-:host {
-  display: block;
-  font-family: Arial, Helvetica, sans-serif;
-  color: #111;
-  background: #f5f2ec;
-}
-
-
-/* ---------- Navigation ---------- */
-
-.navbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-  padding: 24px 60px;
-
-  border-bottom: 1px solid #ddd6cb;
-}
-
-.logo {
-  font-size: 20px;
-  font-weight: bold;
-  letter-spacing: 3px;
-}
-
-.nav-links {
-  display: flex;
-  gap: 24px;
-}
-
-.nav-links a {
-  text-decoration: none;
-  color: #333;
-  font-size: 14px;
-}
-
-.nav-links a:hover {
-  color: #8b2e2e;
-}
-
-
-/* ---------- Hero ---------- */
+/* ---------- 序  Hero ---------- */
 
 .hero {
-  min-height: 75vh;
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-
-  gap: 80px;
-
-  padding: 80px 10%;
+  padding-block: clamp(3rem, 7vw, 6.5rem) var(--s-band);
 }
 
-.hero-text {
-  max-width: 650px;
-}
-
-.eyebrow,
-.section-label {
-  font-size: 12px;
-  letter-spacing: 3px;
-  font-weight: bold;
-  color: #8b2e2e;
-}
-
-.hero h1 {
-  font-size: clamp(60px, 8vw, 110px);
-  line-height: 0.95;
-  margin: 25px 0;
-}
-
-.hero h1 span {
-  color: #8b2e2e;
-}
-
-.hero-description {
-  max-width: 520px;
-
-  font-size: 18px;
-  line-height: 1.7;
-
-  color: #555;
-}
-
-.hero-buttons {
-  display: flex;
-  gap: 16px;
-  margin-top: 35px;
-}
-
-.primary-button,
-.secondary-button {
-  padding: 14px 22px;
-  text-decoration: none;
-  font-size: 14px;
-}
-
-.primary-button {
-  background: #111;
-  color: white;
-}
-
-.secondary-button {
-  border: 1px solid #111;
-  color: #111;
-}
-
-
-/* ---------- Hero Image ---------- */
-
-.hero-image {
-  width: 380px;
-  height: 500px;
-}
-
-.image-placeholder {
-  width: 100%;
-  height: 100%;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background: #ddd6cb;
-
-  color: #777;
-  font-size: 14px;
-  letter-spacing: 3px;
-}
-
-
-/* ---------- Explore ---------- */
-
-.explore {
-  padding: 120px 10%;
-}
-
-.explore h2 {
-  font-size: 50px;
-  margin: 15px 0;
-}
-
-.section-description {
-  color: #666;
-  margin-bottom: 50px;
-}
-
-.cards {
+.hero__inner {
   display: grid;
-
-  grid-template-columns: repeat(3, 1fr);
-
-  gap: 20px;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(var(--s-6), 5vw, var(--s-9));
+  align-items: center;
 }
 
-.card {
-  text-decoration: none;
-  color: inherit;
-
-  padding: 35px;
-
-  min-height: 190px;
-
-  border: 1px solid #d8d1c7;
-
-  background: #faf8f4;
-
-  transition: transform 0.25s ease,
-              background 0.25s ease;
+.hero__eyebrow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  font-family: var(--font-sans);
+  font-size: var(--t-micro);
+  color: var(--sumi-faint);
 }
 
-.card:hover {
-  transform: translateY(-6px);
-  background: white;
+.hero__glyph {
+  font-family: var(--font-jp);
+  font-size: 1.25rem;
+  color: var(--accent);
 }
 
-.card-number {
-  font-size: 12px;
-  color: #8b2e2e;
-  letter-spacing: 2px;
+.hero__title {
+  margin-block: var(--s-5) var(--s-6);
+  max-width: 16ch;
 }
 
-.card h3 {
-  font-size: 24px;
-  margin: 30px 0 10px;
+.hero__intro { max-width: 46ch; }
+
+.hero__actions { margin-block-start: var(--s-7); }
+
+/* The photograph is set portrait and slightly taller than the text column,
+   which is what makes the composition asymmetric rather than a two-up. */
+.hero__figure {
+  position: relative;
+  margin: 0;
 }
 
-.card p {
-  color: #666;
+.hero__frame { aspect-ratio: 3 / 4; }
+
+/* The seal overlaps the corner of the print, the way a stamp does. */
+.hero__seal {
+  position: absolute;
+  inset-block-start: -1.1rem;
+  inset-inline-start: -1.1rem;
+  rotate: -4deg;
+}
+
+/* ---------- 人  Traits ---------- */
+
+.about__note { margin-block: var(--s-4) var(--s-5); }
+
+.traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  align-content: start;
+}
+
+/* Set as individual chips because that is how they were written: a list of
+   separate words, not a sentence. */
+.traits__item {
+  padding: var(--s-3) var(--s-5);
+  border: var(--rule);
+  font-family: var(--font-sans);
+  font-size: var(--t-small);
+  color: var(--sumi-soft);
+  background: var(--washi);
+}
+
+/* ---------- 道  Pivotal moments ---------- */
+
+.pivots {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--s-6);
+  margin-block-start: var(--s-8);
+  counter-reset: pivot;
+}
+
+.pivot {
+  border-block-start: 1px solid var(--sumi);
+  padding-block-start: var(--s-4);
+}
+
+.pivot__year {
+  font-size: var(--t-micro);
+  color: var(--accent);
+}
+
+.pivot__title { margin-block: var(--s-3) var(--s-2); }
+
+.pivot__body {
+  font-size: var(--t-small);
+  color: var(--sumi-soft);
   line-height: 1.6;
 }
 
+/* ---------- 帯  The belts ---------- */
 
-/* ---------- Quote ---------- */
+.belt__note { margin-block: var(--s-4) var(--s-5); }
 
-.quote-section {
-  padding: 140px 10%;
+.belts { display: grid; }
 
-  text-align: center;
-
-  background: #111;
-  color: white;
+.belt {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr auto;
+  align-items: center;
+  gap: var(--s-4);
+  padding-block: var(--s-4);
+  border-block-start: 1px solid var(--washi-edge);
 }
 
-.quote {
-  font-size: 42px;
-  max-width: 800px;
-  margin: auto;
+.belt__swatch {
+  height: 0.4rem;
+  width: 100%;
+  background: var(--belt-1);
+}
+.belt__swatch[data-belt='yellow'] { background: var(--belt-2); }
+.belt__swatch[data-belt='orange'] { background: var(--belt-3); }
+.belt__swatch[data-belt='green']  { background: var(--belt-4); }
+.belt__swatch[data-belt='blue']   { background: var(--belt-5); }
+.belt__swatch[data-belt='brown']  { background: var(--belt-6); }
+/* On the dark band the black belt would vanish, so it is drawn as an outline. */
+.belt__swatch[data-belt='black'] {
+  background: var(--kuro);
+  box-shadow: inset 0 0 0 1px var(--on-kuro-soft);
 }
 
-.quote-subtitle {
-  margin-top: 25px;
-  color: #aaa;
+.belt__rank { font-size: var(--t-small); }
+
+/* ---------- 記  Featured entry ---------- */
+
+.featured {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  gap: clamp(var(--s-6), 4vw, var(--s-8));
+  align-items: center;
+  margin-block-start: var(--s-6);
 }
 
+.featured__frame { aspect-ratio: 4 / 3; }
 
-/* ---------- Footer ---------- */
+.featured__title { max-width: 15ch; }
 
-footer {
-  display: flex;
-  justify-content: space-between;
+.featured__excerpt { margin-block: var(--s-5) var(--s-6); }
 
-  padding: 30px 60px;
+/* ---------- 観  The note ---------- */
 
-  background: #111;
-  color: white;
+.note__intro { margin-block: var(--s-4) var(--s-5); }
 
-  border-top: 1px solid #333;
+.note { display: grid; }
+
+.note__label {
+  font-family: var(--font-sans);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  color: var(--sumi-faint);
+  padding-block-start: var(--s-5);
+  border-block-start: 1px solid var(--washi-edge);
 }
 
-footer p {
-  color: #999;
+/* The weakest point of the argument is the one thing given the seal. */
+.note__label--open { color: var(--accent); }
+
+.note__value {
+  margin: var(--s-2) 0 var(--s-5);
+  font-size: var(--t-small);
+  line-height: 1.7;
+  color: var(--sumi-soft);
 }
 
+/* ---------- 縁  Close ---------- */
 
-/* ---------- Mobile ---------- */
+.close__title {
+  max-width: 22ch;
+  margin-block: var(--s-4) var(--s-7);
+}
 
-@media (max-width: 900px) {
+/* ---------- Responsive ----------
+   Mobile is re-laid-out, not shrunk (SRS 20): the hero stacks with the
+   photograph first, and the four-up timeline becomes a single column. */
 
-  .navbar {
-    padding: 20px;
-  }
-
-  .nav-links {
-    display: none;
-  }
-
-  .hero {
-    flex-direction: column;
-    align-items: flex-start;
-
-    padding: 60px 25px;
-  }
-
-  .hero-image {
-    width: 100%;
-    height: 400px;
-  }
-
-  .explore {
-    padding: 80px 25px;
-  }
-
-  .cards {
+@media (max-width: 980px) {
+  .hero__inner,
+  .featured {
     grid-template-columns: 1fr;
   }
 
-  .quote {
-    font-size: 30px;
+  .hero__figure { order: -1; }
+  .hero__frame { aspect-ratio: 4 / 3; }
+  .hero__title { max-width: none; }
+
+  .pivots { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .pivots { grid-template-columns: 1fr; }
+
+  .hero__seal {
+    inset-block-start: -0.9rem;
+    inset-inline-start: -0.6rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 0.9rem;
   }
 
-  footer {
-    flex-direction: column;
-    gap: 10px;
-    padding: 25px;
-  }
+  .belt { grid-template-columns: 1.75rem 1fr auto; gap: var(--s-3); }
 }

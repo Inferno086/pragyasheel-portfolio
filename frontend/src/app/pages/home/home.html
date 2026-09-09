@@ -1,154 +1,255 @@
-<!-- Navigation -->
-<nav class="navbar">
-  <div class="logo">PRAGYASHEEL</div>
-
-  <div class="nav-links">
-    <a routerLink="/">Home</a>
-    <a routerLink="/achievements">Achievements</a>
-    <a routerLink="/blog">Blog</a>
-    <a routerLink="/business">Business</a>
-    <a routerLink="/psychology">Psychology</a>
-    <a routerLink="/personal">Personal</a>
-    <a routerLink="/resume">Resume</a>
-  </div>
-</nav>
-
-
-<!-- Hero Section -->
+<!-- ============================================================ 序 — opening -->
 <section class="hero">
+  <div class="shell hero__inner">
+    <!--
+      The one orchestrated moment on the site. Four blocks arrive in reading
+      order on first load, then the seal is pressed and starts breathing.
+      `--rise-step` sets each block's place in the queue; the timing itself
+      lives in styles.css.
+    -->
+    <div class="hero__text">
+      <p class="hero__eyebrow rise" style="--rise-step: 0">
+        <span class="hero__glyph" aria-hidden="true">序</span>
+        Pragyasheel, {{ profile().location }}
+      </p>
 
-  <div class="hero-text">
+      <h1 class="t-hero hero__title rise" style="--rise-step: 1">
+        {{ profile().headline }}
+      </h1>
 
-    <p class="eyebrow">WELCOME TO HIS WORLD</p>
+      <p class="t-lead hero__intro rise" style="--rise-step: 3">
+        {{ profile().introduction }}
+      </p>
 
-    <h1>
-      Ideas.<br>
-      Experiences.<br>
-      <span>Journey.</span>
-    </h1>
+      <div class="btn-row hero__actions rise" style="--rise-step: 4">
+        <a routerLink="/about" class="btn btn--solid">Start with who he is</a>
+        <a routerLink="/resume" class="btn btn--ghost">Read the resume</a>
+      </div>
+    </div>
 
-    <p class="hero-description">
-      A personal space exploring psychology, business,
-      creativity, achievements, and everything that makes
-      him who he is.
+    <figure class="hero__figure rise" style="--rise-step: 2">
+      <div class="frame hero__frame">
+        <img
+          src="img/pragyasheel-night-ride.jpg"
+          alt="Pragyasheel standing at a railing at night in a camouflage jacket and beanie, holding a motorcycle helmet, with city lights spread out below."
+          width="1200"
+          height="1600"
+          fetchpriority="high"
+        />
+      </div>
+      <span class="seal seal--live hero__seal" aria-hidden="true">縁</span>
+      <figcaption class="frame-caption">
+        Forty minutes out of the city, where the streetlights stop.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+
+<!-- ============================================================ 人 — the person -->
+<section class="band" appReveal>
+  <div class="shell">
+    <app-section-mark [glyph]="marks.about.glyph" [gloss]="marks.about.gloss" />
+
+    <div class="split">
+      <div class="split__lead">
+        <h2 class="t-1">He wrote this list about himself.</h2>
+        <p class="t-body about__note">
+          Not for a website. On a whiteboard, in his own handwriting, while
+          someone photographed it. It is the most accurate thing here.
+        </p>
+        <a routerLink="/about" class="rule-link">The longer version</a>
+      </div>
+
+      <ul class="traits">
+        @for (trait of profile().traits; track trait) {
+          <li class="traits__item">{{ trait }}</li>
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================ 道 — the path -->
+<section class="band band--paper-deep">
+  <div class="shell">
+    <app-section-mark [glyph]="marks.timeline.glyph" [gloss]="marks.timeline.gloss" />
+
+    <h2 class="t-1 measure-tight">Four moments that changed the direction.</h2>
+
+    <ol class="pivots">
+      @for (moment of pivotalMoments(); track moment.id; let i = $index) {
+        <li class="pivot" [appReveal]="i">
+          <p class="pivot__year t-figure">{{ moment.period }}</p>
+          <h3 class="pivot__title t-3">{{ moment.title }}</h3>
+          <p class="pivot__body">{{ moment.description }}</p>
+        </li>
+      }
+    </ol>
+
+    <p class="section__more">
+      <a routerLink="/achievements" class="rule-link">
+        The whole timeline, oldest to newest
+      </a>
     </p>
+  </div>
+</section>
 
-    <div class="hero-buttons">
-      <a routerLink="/about" class="primary-button">
-        Discover More
-      </a>
 
-      <a routerLink="/resume" class="secondary-button">
-        View Resume
-      </a>
+<!-- ============================================================ 帯 — the belt -->
+<section class="band band--ink">
+  <div class="shell">
+    <app-section-mark [glyph]="marks.karate.glyph" [gloss]="marks.karate.gloss" />
+
+    <div class="split">
+      <div class="split__lead">
+        <h2 class="t-1">
+          {{ karate().yearsTraining }} years of the same movements.
+        </h2>
+        <p class="t-body belt__note">{{ karate().opening[1] }}</p>
+        <a routerLink="/sports" class="rule-link">Karate, in full</a>
+      </div>
+
+      <!-- The belt order, rendered as the progression it is. -->
+      <ol class="belts">
+        @for (milestone of karate().milestones; track milestone.id; let i = $index) {
+          <li class="belt" [appReveal]="i">
+            <span class="belt__swatch" [attr.data-belt]="milestone.belt" aria-hidden="true"></span>
+            <span class="belt__rank">{{ milestone.rank }}</span>
+            <span class="belt__period t-meta">{{ milestone.period }}</span>
+          </li>
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================ 記 — the record -->
+<section class="band" appReveal>
+  <div class="shell">
+    <app-section-mark [glyph]="marks.journal.glyph" [gloss]="marks.journal.gloss" />
+
+    @if (featuredPost(); as post) {
+      <article class="featured">
+        @if (post.coverImage) {
+          <div class="frame featured__frame">
+            <img
+              [src]="post.coverImage"
+              [alt]="post.coverAlt ?? ''"
+              width="1200"
+              height="900"
+              loading="lazy"
+            />
+          </div>
+        }
+
+        <div class="featured__text">
+          <h2 class="t-1 featured__title">{{ post.title }}</h2>
+          <p class="t-lead featured__excerpt">{{ post.excerpt }}</p>
+          <a routerLink="/blog" class="rule-link">Read the journal</a>
+        </div>
+      </article>
+    }
+
+    <div class="row row--2">
+      @for (post of recentPosts(); track post.id) {
+        <app-article-card [post]="post" />
+      }
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================ 策 — the plan -->
+<section class="band band--paper-deep">
+  <div class="shell">
+    <app-section-mark [glyph]="marks.ideas.glyph" [gloss]="marks.ideas.gloss" />
+
+    <h2 class="t-1 measure-tight">
+      Three ideas. One of them is already making money.
+    </h2>
+
+    <div class="row row--3">
+      @for (idea of ideas(); track idea.id) {
+        <app-idea-card [idea]="idea" />
+      }
+    </div>
+  </div>
+</section>
+
+
+<!-- ============================================================ 観 — observation -->
+<section class="band" appReveal>
+  <div class="shell">
+    <app-section-mark [glyph]="marks.notes.glyph" [gloss]="marks.notes.gloss" />
+
+    @if (leadNote(); as note) {
+      <div class="split">
+        <div class="split__lead">
+          <!-- Set a size down from the other section headings: these are full
+               questions, and at display size they run to seven lines. -->
+          <h2 class="t-2">{{ note.question }}</h2>
+          <p class="t-body note__intro">
+            Every note here states its hypothesis and the hole in it. The hole
+            is the part worth reading.
+          </p>
+          <a routerLink="/psychology" class="rule-link">All the notes</a>
+        </div>
+
+        <dl class="note">
+          <dt class="note__label">What he noticed</dt>
+          <dd class="note__value">{{ note.observation }}</dd>
+
+          <dt class="note__label">Current guess</dt>
+          <dd class="note__value">{{ note.hypothesis }}</dd>
+
+          <dt class="note__label note__label--open">Where it breaks</dt>
+          <dd class="note__value">{{ note.openQuestion }}</dd>
+        </dl>
+      </div>
+    }
+  </div>
+</section>
+
+
+<!-- ============================================================ 好 — what he likes -->
+<section class="band band--paper-deep">
+  <div class="shell">
+    <app-section-mark [glyph]="marks.personal.glyph" [gloss]="marks.personal.gloss" />
+
+    <h2 class="t-1 measure-tight">The part with the least to prove.</h2>
+
+    <div class="row row--3">
+      @for (interest of interestPreview(); track interest.id) {
+        <article class="card">
+          <p class="t-meta">{{ interest.kind }}</p>
+          <h3 class="card__title">{{ interest.name }}</h3>
+          <p class="card__body">{{ interest.note }}</p>
+        </article>
+      }
     </div>
 
+    <p class="section__more">
+      <a routerLink="/personal" class="rule-link">Everything else he cares about</a>
+    </p>
   </div>
+</section>
 
-  <div class="hero-image">
-    <div class="image-placeholder">
-      PHOTO
+
+<!-- ============================================================ 縁 — connection -->
+<section class="band band--ink close">
+  <div class="shell close__inner">
+    <app-section-mark [glyph]="marks.contact.glyph" [gloss]="marks.contact.gloss" />
+
+    <h2 class="t-1 close__title">
+      He answers. Especially if you disagree with something here.
+    </h2>
+
+    <div class="btn-row close__actions">
+      <a routerLink="/contact" class="btn btn--solid">Get in touch</a>
+      <a routerLink="/resume" class="btn btn--ghost">Read the resume</a>
     </div>
   </div>
-
 </section>
-
-
-<!-- Explore Section -->
-<section class="explore">
-
-  <p class="section-label">EXPLORE</p>
-
-  <h2>Different sides of the journey.</h2>
-
-  <p class="section-description">
-    From achievements and ideas to personal interests and reflections.
-  </p>
-
-
-  <div class="cards">
-
-    <a routerLink="/achievements" class="card">
-      <span class="card-number">01</span>
-      <h3>Achievements</h3>
-      <p>
-        Education, karate, sports, projects, awards and milestones.
-      </p>
-    </a>
-
-
-    <a routerLink="/blog" class="card">
-      <span class="card-number">02</span>
-      <h3>Blog</h3>
-      <p>
-        Personal stories, experiences, thoughts and monthly diaries.
-      </p>
-    </a>
-
-
-    <a routerLink="/business" class="card">
-      <span class="card-number">03</span>
-      <h3>Business Ideas</h3>
-      <p>
-        Ideas presented like startup pitches waiting to be explored.
-      </p>
-    </a>
-
-
-    <a routerLink="/psychology" class="card">
-      <span class="card-number">04</span>
-      <h3>Psychology</h3>
-      <p>
-        Thoughts, observations and ideas about people and behaviour.
-      </p>
-    </a>
-
-
-    <a routerLink="/personal" class="card">
-      <span class="card-number">05</span>
-      <h3>Personal</h3>
-      <p>
-        Anime, karate, movies, culture, philosophy and interests.
-      </p>
-    </a>
-
-
-    <a routerLink="/resume" class="card">
-      <span class="card-number">06</span>
-      <h3>Resume</h3>
-      <p>
-        A structured overview of education, experience and skills.
-      </p>
-    </a>
-
-  </div>
-
-</section>
-
-
-<!-- Quote Section -->
-<section class="quote-section">
-
-  <p class="quote">
-    “The journey matters as much as the destination.”
-  </p>
-
-  <p class="quote-subtitle">
-    A space to document, explore and create.
-  </p>
-
-</section>
-
-
-<!-- Footer -->
-<footer>
-
-  <div>
-    <strong>PRAGYASHEEL</strong>
-  </div>
-
-  <p>
-    A personal portfolio & digital journal.
-  </p>
-
-</footer>

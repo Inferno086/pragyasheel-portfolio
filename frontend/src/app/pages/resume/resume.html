@@ -1,0 +1,108 @@
+<app-page-intro
+  [glyph]="mark.glyph"
+  [gloss]="mark.gloss"
+  title="The same person, stated plainly."
+  standfirst="Education, work, skills and certifications. The story behind any of it is on the about page."
+>
+  <div class="btn-row intro__actions">
+    @if (hasPdf()) {
+      <a [href]="resume().pdfUrl" class="btn btn--solid" download>
+        Download the PDF
+      </a>
+    } @else {
+      <p class="pending">
+        The PDF is not uploaded yet. Everything in it is on this page.
+      </p>
+    }
+
+    <a [href]="'mailto:' + profile().email" class="btn btn--ghost">
+      Email him instead
+    </a>
+  </div>
+</app-page-intro>
+
+
+<section class="band band--flush-top">
+  <div class="shell cv">
+    <p class="cv__summary t-lead">{{ resume().summary }}</p>
+
+    <!-- Experience first: it is the section people actually read. -->
+    <section class="block">
+      <h2 class="block__title">Experience</h2>
+
+      <div class="block__body">
+        @for (role of resume().experience; track role.id) {
+          <article class="record">
+            <p class="record__period t-meta">{{ role.period }}</p>
+
+            <div>
+              <h3 class="record__role t-3">{{ role.role }}</h3>
+              <p class="record__org">{{ role.organisation }}</p>
+
+              <ul class="bullets">
+                @for (highlight of role.highlights; track highlight) {
+                  <li class="bullets__item">{{ highlight }}</li>
+                }
+              </ul>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 class="block__title">Education</h2>
+
+      <div class="block__body">
+        @for (entry of resume().education; track entry.id) {
+          <article class="record">
+            <p class="record__period t-meta">{{ entry.period }}</p>
+
+            <div>
+              <h3 class="record__role t-3">{{ entry.qualification }}</h3>
+              <p class="record__org">{{ entry.institution }}</p>
+              <p class="record__detail">{{ entry.detail }}</p>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 class="block__title">Skills</h2>
+
+      <div class="block__body">
+        @for (group of resume().skillGroups; track group.id) {
+          <article class="record">
+            <p class="record__period t-meta">{{ group.area }}</p>
+
+            <ul class="tag-row">
+              @for (skill of group.skills; track skill) {
+                <li class="tag">{{ skill }}</li>
+              }
+            </ul>
+          </article>
+        }
+      </div>
+    </section>
+
+    @if (resume().certifications.length) {
+      <section class="block">
+        <h2 class="block__title">Certifications</h2>
+
+        <div class="block__body">
+          @for (cert of resume().certifications; track cert.id) {
+            <article class="record">
+              <p class="record__period t-meta">{{ cert.year }}</p>
+
+              <div>
+                <h3 class="record__role t-3">{{ cert.name }}</h3>
+                <p class="record__org">{{ cert.issuer }}</p>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+    }
+  </div>
+</section>
