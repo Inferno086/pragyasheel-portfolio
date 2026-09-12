@@ -8,6 +8,7 @@ import { SectionMark } from '../../shared/components/section-mark/section-mark';
 import { ArticleCard } from '../../shared/components/article-card/article-card';
 import { IdeaCard } from '../../shared/components/idea-card/idea-card';
 import { RevealDirective } from '../../shared/directives/reveal.directive';
+import { ForestWindow } from './forest-window/forest-window';
 
 /**
  * The homepage.
@@ -25,7 +26,7 @@ import { RevealDirective } from '../../shared/directives/reveal.directive';
  */
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, SectionMark, ArticleCard, IdeaCard, RevealDirective],
+  imports: [RouterLink, SectionMark, ArticleCard, IdeaCard, RevealDirective, ForestWindow],
   templateUrl: './home.html',
   styleUrl: './home.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

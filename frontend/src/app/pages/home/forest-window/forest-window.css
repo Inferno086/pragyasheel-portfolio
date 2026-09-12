@@ -1,0 +1,229 @@
+/* =========================================================================
+   THE VIEW — motion
+   =========================================================================
+   The geometry is generated in scene.ts; everything that moves is tuned
+   here, so the wind can be retimed without touching the drawing.
+
+   Two rules govern all of it:
+
+     1. Distance is still. The ridge and the wood never move — at that range
+        a branch bending is below the threshold you would notice, and moving
+        them costs a full re-render of a blurred layer every frame.
+     2. Nothing is periodic enough to count. Every branch is on its own
+        duration, starts part-way through its own cycle, and follows a gust
+        curve rather than a sine, so the eye never locks on to a loop.
+   ========================================================================= */
+
+:host {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Three layers ----------------------------------------------------
+   The view is drawn as three stacked SVGs rather than one, and that split is
+   a performance decision rather than a drawing one.
+
+   Every expensive thing in the scene - the depth-of-field blurs, the
+   displacement that roughs up the canopy, the grain - is a filter, and a
+   filter inside an SVG that contains a running animation is recomputed on
+   every single frame. Drawn as one SVG this view ran at about 1fps.
+
+   So: the still layer holds all the filters and never changes, the live
+   layer holds everything the wind touches and holds no filter at all, and
+   the light layer on top is static again. Only the middle one repaints.    */
+
+.scene__layer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Promoted so the two still layers are rasterised once and kept, instead of
+   being redrawn underneath and above the moving one. */
+.scene__still,
+.scene__light {
+  transform: translateZ(0);
+}
+
+.scene__light {
+  pointer-events: none;
+}
+
+/* The midrib. Barely visible by design — at full strength every leaf turns
+   into a diagram of a leaf. */
+.vein {
+  fill: none;
+  stroke: #ffffff;
+  stroke-opacity: 0.14;
+  stroke-width: 0.9;
+  stroke-linecap: round;
+}
+
+/* Blends the light into the greens instead of veiling them. Safe to keep a
+   blend mode here: this rect is inside the still layer, underneath
+   everything that moves. */
+.scene__warm {
+  mix-blend-mode: soft-light;
+}
+
+/* The shafts are plain alpha. `screen` here would put a blend group around
+   the whole moving layer and cost more than the shafts are worth. */
+.rays {
+  opacity: 0.85;
+}
+
+
+/* ---------- Wind -----------------------------------------------------------
+   One gust curve, six amplitudes. The curve is deliberately irregular: a
+   branch pushed by wind overshoots, hangs, and is caught again, and a plain
+   ease-in-out sine reads as a metronome.                                    */
+
+.sway {
+  transform-box: view-box;
+  animation-name: gust;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.sway--1 { --amp: 0.5deg; }
+.sway--2 { --amp: 0.9deg; }
+.sway--3 { --amp: 1.5deg; }
+.sway--4 { --amp: 2.2deg; }
+.sway--5 { --amp: 3deg; }
+.sway--6 { --amp: 3.9deg; }
+
+@keyframes gust {
+  0%   { rotate: calc(var(--amp) * -0.55); }
+  14%  { rotate: calc(var(--amp) * 0.3); }
+  29%  { rotate: calc(var(--amp) * -0.15); }
+  46%  { rotate: var(--amp); }
+  58%  { rotate: calc(var(--amp) * 0.42); }
+  72%  { rotate: calc(var(--amp) * -0.7); }
+  86%  { rotate: calc(var(--amp) * 0.5); }
+  100% { rotate: calc(var(--amp) * -0.55); }
+}
+
+/* The grass is short and stiff: it moves quickly and barely at all. */
+.blades {
+  animation-duration: 5.4s;
+}
+
+/* The tips of a branch lag behind the branch. This second, faster rotation
+   is what stops a spray reading as a single rigid cut-out being waved.
+   `fill-box` puts the pivot at the left edge of the spray's own bounds,
+   which is where it joins the branch. */
+.flutter {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation-name: flutter;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+.flutter--1 { --flut: 0.7deg; }
+.flutter--2 { --flut: 1.2deg; }
+.flutter--3 { --flut: 1.8deg; }
+
+@keyframes flutter {
+  from { rotate: calc(var(--flut) * -1); }
+  to   { rotate: var(--flut); }
+}
+
+
+/* ---------- Light ----------------------------------------------------------
+   The shafts brighten and fade as the canopy moves across the sun. They do
+   not sweep: a moving shaft reads as a searchlight, not as morning.        */
+
+.ray {
+  animation-name: shaft;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+@keyframes shaft {
+  from { opacity: 0.35; }
+  to   { opacity: 1; }
+}
+
+
+/* ---------- Dew ------------------------------------------------------------
+   Only a quarter of the beads do this, and slowly. Water catches the light
+   when the leaf it is sitting on turns, which is occasional.               */
+
+.drop--shimmer {
+  animation: bead 9s ease-in-out infinite;
+}
+
+@keyframes bead {
+  0%, 62%, 100% { opacity: 0.85; }
+  78%           { opacity: 1; }
+}
+
+
+/* ---------- Pollen ---------------------------------------------------------
+   Three drift paths, so sixteen motes do not travel in formation.          */
+
+.mote {
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.mote--1 { animation-name: drift-1; }
+.mote--2 { animation-name: drift-2; }
+.mote--3 { animation-name: drift-3; }
+
+@keyframes drift-1 {
+  0%   { translate: 0 0; opacity: 0; }
+  12%  { opacity: 0.7; }
+  80%  { opacity: 0.5; }
+  100% { translate: 78px -140px; opacity: 0; }
+}
+
+@keyframes drift-2 {
+  0%   { translate: 0 0; opacity: 0; }
+  15%  { opacity: 0.55; }
+  78%  { opacity: 0.4; }
+  100% { translate: -54px -190px; opacity: 0; }
+}
+
+@keyframes drift-3 {
+  0%   { translate: 0 0; opacity: 0; }
+  18%  { opacity: 0.8; }
+  74%  { opacity: 0.45; }
+  100% { translate: 112px -96px; opacity: 0; }
+}
+
+
+/* ---------- The still version ----------------------------------------------
+   Under reduced motion the view becomes a photograph: everything still
+   there, nothing moving. The motes are hidden rather than frozen, because a
+   frozen mote is a speck of dirt on the screen.                            */
+
+@media (prefers-reduced-motion: reduce) {
+  .sway,
+  .flutter,
+  .ray,
+  .drop--shimmer {
+    animation: none;
+    rotate: none;
+  }
+
+  .mote { display: none; }
+}
+
+
+/* ---------- Grain -----------------------------------------------------------
+   Laid over the finished scene at low opacity. Plain alpha rather than an
+   overlay blend: blending the top layer against moving content underneath is
+   a full-frame re-composite on every frame.                                 */
+
+.scene__grain {
+  opacity: 0.1;
+  pointer-events: none;
+}

@@ -1,12 +1,121 @@
-/* ---------- 序  Hero ---------- */
+/* =========================================================================
+   THE LANDING PAGE
+   =========================================================================
+   The only page with a room on it. Everything else on the site opens on
+   paper; this one opens at a window that has been left open, on a morning
+   early enough that the dew is still on the bushes outside.
 
-.hero {
-  padding-block: clamp(3rem, 7vw, 6.5rem) var(--s-band);
+   The section below the hero is the site's normal editorial rhythm, shifted
+   a few degrees toward the garden: the same paper, a greener accent, and
+   dark bands that are the colour of a wood at night rather than of ink.
+   ========================================================================= */
+
+:host {
+  display: block;
+
+  /* --- The landing page's own accent -------------------------------------
+     The site's moss, taken outdoors: deeper, and far enough from the paper
+     to survive being surrounded by actual foliage. Everything that reads
+     from --accent - links, section marks, the seal, button hovers - follows
+     this without needing to know about it.                                */
+  --moss: #3d5f33;
+
+  /* The paper is nudged the same few degrees. Deliberately a shade the
+     navigation bar's own paper can sit on top of without showing a seam. */
+  --washi: #e8e8d8;
+  --washi-deep: #dbe0cb;
+  --washi-edge: #c2c9b2;
+
+  /* The dark bands become the wood after dark, not an unlit hall. */
+  --kuro: #141b13;
+  --kuro-soft: #1d251b;
+  --on-kuro: #e3e7d7;
+  --on-kuro-soft: #9ba690;
+}
+
+
+/* ---------- 序  The room ---------------------------------------------------
+   You are on the ground floor, sitting to one side of the window rather than
+   square in front of it. The wall is lime plaster in indirect light; the
+   patch of morning the window throws across it is the brightest thing in the
+   room, and the text sits just off the edge of it.                         */
+
+.hero.room {
+  position: relative;
+  isolation: isolate;
+  /* The window runs off the right-hand edge of the page. This is what stops
+     that becoming a horizontal scrollbar. */
+  overflow: hidden;
+  padding-block: clamp(2.5rem, 6vw, 5.5rem) clamp(5rem, 9vw, 8rem);
+
+  background:
+    /* light bouncing off the sill and back into the room */
+    radial-gradient(
+      90% 70% at 72% 62%,
+      rgba(255, 249, 219, 0.75),
+      rgba(255, 249, 219, 0) 62%
+    ),
+    /* the far corner, which the sun does not reach until later */
+    linear-gradient(102deg, #d5d4c0 0%, #e1e0cd 34%, #edeadb 72%, #f2efe0 100%);
+}
+
+/* The window's own shape, thrown onto the wall: a skewed patch of light with
+   the shadow of the frame and its bars lying across it. This is the same
+   device as the shoji lattice used on the rest of the site - it is just cast
+   by a real window here instead of implied. */
+.room::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block: 6% -16%;
+  inset-inline: 2% 44%;
+  pointer-events: none;
+
+  background:
+    /* the bars */
+    repeating-linear-gradient(
+      93deg,
+      rgba(122, 118, 92, 0.2) 0 13px,
+      transparent 13px 168px
+    ),
+    repeating-linear-gradient(
+      3deg,
+      rgba(122, 118, 92, 0.16) 0 11px,
+      transparent 11px 205px
+    ),
+    /* the light itself */
+    linear-gradient(
+      78deg,
+      rgba(255, 250, 222, 0) 0%,
+      rgba(255, 251, 226, 0.92) 46%,
+      rgba(255, 250, 222, 0.5) 100%
+    );
+
+  transform: skewY(-9deg) rotate(-2deg);
+  filter: blur(6px);
+
+  /* A cast patch has no edges, so it is faded out in every direction. */
+  -webkit-mask-image: radial-gradient(66% 74% at 58% 46%, #000 18%, transparent 78%);
+  mask-image: radial-gradient(66% 74% at 58% 46%, #000 18%, transparent 78%);
+}
+
+/* Where the room meets the first paper band. Without this the hero ends on a
+   hard line and the room reads as a banner. */
+.room::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: 6rem;
+  pointer-events: none;
+  background: linear-gradient(rgba(60, 66, 44, 0), rgba(60, 66, 44, 0.09));
 }
 
 .hero__inner {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
   gap: clamp(var(--s-6), 5vw, var(--s-9));
   align-items: center;
 }
@@ -35,14 +144,212 @@
 
 .hero__actions { margin-block-start: var(--s-7); }
 
-/* The photograph is set portrait and slightly taller than the text column,
-   which is what makes the composition asymmetric rather than a two-up. */
-.hero__figure {
+
+/* ---------- The window -----------------------------------------------------
+   Built as a real one: a frame with thickness, a fixed post between the two
+   casements, a transom across the top, the left casement standing open
+   against its jamb, and a sill proud of the wall on both sides.
+
+   The opening bleeds past the right edge of the page. A window that fits
+   neatly inside its column reads as a picture of a window.                  */
+
+.hero__window {
   position: relative;
-  margin: 0;
+
+  /* Out to the real edge of the viewport, not just out of the shell's
+     padding. Past --shell-max the shell is centred, so cancelling the gutter
+     alone leaves the window stopping short with a margin beside it - and a
+     window with space around it is a picture of a window. The two terms are
+     the centring margin and the gutter; the room clips whatever overshoots. */
+  margin-inline-end: calc(
+    -1 * ((100vw - min(100vw, var(--shell-max))) / 2 + var(--page-x))
+  );
 }
 
-.hero__frame { aspect-ratio: 3 / 4; }
+.window {
+  --w-pad: clamp(0.75rem, 1.5vw, 1.2rem);
+
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 7 / 6;
+  padding: var(--w-pad);
+
+  /* Cedar, lit along the top edge where the light comes over the head of
+     the frame and left dark underneath. */
+  background: linear-gradient(163deg, #6d5a45 0%, #4b3d2e 40%, #33281d 100%);
+
+  box-shadow:
+    /* the frame standing off the wall */
+    0 34px 70px -34px rgba(28, 32, 20, 0.6),
+    0 2px 0 rgba(255, 245, 214, 0.14),
+    inset 0 1px 0 rgba(255, 244, 212, 0.4);
+}
+
+.window__opening {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: #cdd9cc; /* what shows for the instant before the scene paints */
+}
+
+/* The wall has thickness, so the light does not reach around the inside
+   edges of the opening. This is the single detail that makes the view read
+   as being beyond the wall rather than printed on it. */
+.window__reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 34px rgba(22, 28, 17, 0.4),
+    inset 10px 0 30px -6px rgba(22, 28, 17, 0.42),
+    inset -8px 0 24px -8px rgba(22, 28, 17, 0.3);
+}
+
+/* A hairline where the frame meets the opening: dark on the inside, catching
+   light on the outside. */
+.window__frame {
+  position: absolute;
+  inset: var(--w-pad);
+  z-index: 3;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px rgba(22, 28, 17, 0.55),
+    0 0 0 1px rgba(255, 243, 208, 0.16);
+}
+
+.window__bar {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(163deg, #6d5a45, #443628 55%, #2f2519);
+  box-shadow:
+    0 0 14px rgba(22, 28, 17, 0.45),
+    inset 0 1px 0 rgba(255, 242, 206, 0.3);
+}
+
+/* The fixed post between the two casements. */
+.window__bar--v {
+  inset-block: var(--w-pad);
+  inset-inline-start: 58%;
+  width: clamp(0.5rem, 0.9vw, 0.8rem);
+}
+
+/* The transom, with the fixed upper light above it. */
+.window__bar--h {
+  inset-inline: var(--w-pad);
+  inset-block-start: 23%;
+  height: clamp(0.4rem, 0.75vw, 0.65rem);
+}
+
+/* The left casement, swung inward. Glass at this angle is mostly reflection:
+   it shows the room, not the garden - which is why it is pale where
+   everything behind it is green. */
+.window__casement {
+  position: absolute;
+  z-index: 4;
+  inset-block: calc(var(--w-pad) + 2%) calc(var(--w-pad) + 3%);
+  inset-inline-start: calc(var(--w-pad) + 1%);
+  width: 15%;
+  pointer-events: none;
+
+  background: linear-gradient(
+    104deg,
+    rgba(232, 240, 231, 0.52),
+    rgba(203, 217, 204, 0.16) 52%,
+    rgba(255, 255, 255, 0.34)
+  );
+  border: 2px solid rgba(56, 45, 33, 0.92);
+
+  transform: perspective(900px) rotateY(37deg);
+  transform-origin: left center;
+  box-shadow:
+    0 18px 34px -18px rgba(22, 28, 17, 0.75),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+/* Rain or dew still on the glass, beaded up. Hand-placed rather than
+   generated - there are eight of them and they want to look scattered, not
+   distributed. */
+.window__casement::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 24% 14%, rgba(255, 255, 255, 0.95) 0 1.6px, transparent 1.9px),
+    radial-gradient(circle at 61% 27%, rgba(255, 255, 255, 0.8) 0 1.1px, transparent 1.4px),
+    radial-gradient(circle at 37% 41%, rgba(255, 255, 255, 0.9) 0 2px, transparent 2.4px),
+    radial-gradient(circle at 72% 55%, rgba(255, 255, 255, 0.75) 0 1.3px, transparent 1.6px),
+    radial-gradient(circle at 18% 63%, rgba(255, 255, 255, 0.88) 0 1.7px, transparent 2px),
+    radial-gradient(circle at 54% 78%, rgba(255, 255, 255, 0.82) 0 1.4px, transparent 1.7px),
+    radial-gradient(circle at 30% 88%, rgba(255, 255, 255, 0.7) 0 1.1px, transparent 1.4px),
+    radial-gradient(circle at 79% 91%, rgba(255, 255, 255, 0.9) 0 1.8px, transparent 2.1px);
+}
+
+/* The sill, proud of the frame on both sides and below it, with the morning
+   catching its front edge. */
+.window__sill {
+  position: absolute;
+  z-index: 5;
+  inset-inline: -1.5rem;
+  inset-block-end: -1.1rem;
+  height: 1.1rem;
+  background: linear-gradient(#8f7659, #6c5741 38%, #493a2a);
+  box-shadow: 0 14px 26px -12px rgba(22, 28, 17, 0.65);
+}
+
+/* The lit top edge of the sill, and the dew that has collected along it. */
+.window__sill::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background:
+    radial-gradient(circle at 16% 100%, rgba(255, 255, 255, 0.95) 0 1.4px, transparent 1.7px),
+    radial-gradient(circle at 43% 100%, rgba(255, 255, 255, 0.8) 0 1px, transparent 1.3px),
+    radial-gradient(circle at 68% 100%, rgba(255, 255, 255, 0.9) 0 1.6px, transparent 1.9px),
+    radial-gradient(circle at 88% 100%, rgba(255, 255, 255, 0.75) 0 1.1px, transparent 1.4px),
+    linear-gradient(
+      90deg,
+      rgba(255, 244, 212, 0.16),
+      rgba(255, 247, 218, 0.85) 45%,
+      rgba(255, 244, 212, 0.24)
+    );
+}
+
+
+/* ---------- The print on the sill ------------------------------------------
+   The photograph is no longer hung in a grid beside the text. It has been
+   stood up on the sill and left leaning, which is what actually happens to
+   prints in a room.                                                        */
+
+.hero__figure {
+  position: absolute;
+  z-index: 6;
+  inset-inline-start: -2.6rem;
+  inset-block-end: -0.9rem;
+  width: min(36%, 14.5rem);
+  margin: 0;
+  rotate: -1.8deg;
+}
+
+.hero__frame {
+  aspect-ratio: 3 / 4;
+  /* Standing on the sill, so the shadow is short, offset, and under it. */
+  box-shadow:
+    0 22px 34px -18px rgba(22, 28, 17, 0.72),
+    0 2px 6px rgba(22, 28, 17, 0.3);
+}
+
+/* Taken out of the figure's own box so the print's base stays on the sill no
+   matter how many lines the caption runs to. */
+.hero__figure .frame-caption {
+  position: absolute;
+  inset-inline: 0 -3rem;
+  inset-block-start: calc(100% + var(--s-3));
+  margin: 0;
+  rotate: 1.8deg; /* set level again, against the lean of the print */
+}
 
 /* The seal overlaps the corner of the print, the way a stamp does. */
 .hero__seal {
@@ -51,6 +358,7 @@
   inset-inline-start: -1.1rem;
   rotate: -4deg;
 }
+
 
 /* ---------- 人  Traits ---------- */
 
@@ -72,6 +380,11 @@
   font-size: var(--t-small);
   color: var(--sumi-soft);
   background: var(--washi);
+  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.traits__item:hover {
+  border-color: var(--accent);
+  color: var(--sumi);
 }
 
 /* ---------- 道  Pivotal moments ---------- */
@@ -183,9 +496,12 @@
   margin-block: var(--s-4) var(--s-7);
 }
 
+
 /* ---------- Responsive ----------
-   Mobile is re-laid-out, not shrunk (SRS 20): the hero stacks with the
-   photograph first, and the four-up timeline becomes a single column. */
+   Mobile is re-laid-out, not shrunk (SRS 20). The room becomes a view from
+   directly in front of the window rather than from one side of it: the
+   opening spans the full width, and the print comes down off the sill and
+   sits on the floor of the layout underneath.                              */
 
 @media (max-width: 980px) {
   .hero__inner,
@@ -193,15 +509,53 @@
     grid-template-columns: 1fr;
   }
 
-  .hero__figure { order: -1; }
-  .hero__frame { aspect-ratio: 4 / 3; }
+  /* `display: contents` drops the wrapper out of the layout so the window
+     and the print become grid items in their own right. Without it the
+     print is welded to the window and the headline ends up below both of
+     them - you would meet the photograph before you met the person. */
+  .hero__window { display: contents; }
+
+  .window {
+    order: -2;
+    aspect-ratio: 4 / 3;
+    margin-inline: calc(var(--page-x) * -1);
+  }
+
+  .hero__text { order: -1; }
+
   .hero__title { max-width: none; }
+
+  /* Off the sill and back into the flow, still leaning. */
+  .hero__figure {
+    order: 0;
+    position: static;
+    width: min(58%, 16rem);
+    rotate: -1.4deg;
+  }
+
+  .hero__figure .frame-caption {
+    position: static;
+    margin-block-start: var(--s-3);
+    rotate: 1.4deg;
+  }
+
+  /* The cast light would fall across the text now, so it is dimmed and
+     pushed behind it. */
+  .room::before {
+    inset-inline: 0 12%;
+    opacity: 0.45;
+  }
 
   .pivots { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 600px) {
   .pivots { grid-template-columns: 1fr; }
+
+  .window { aspect-ratio: 5 / 4; }
+  .window__bar--v { inset-inline-start: 62%; }
+
+  .hero__figure { width: min(70%, 13rem); }
 
   .hero__seal {
     inset-block-start: -0.9rem;
