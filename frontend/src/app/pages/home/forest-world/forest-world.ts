@@ -48,6 +48,7 @@ export class ForestWorldComponent {
   private readonly host = viewChild.required<ElementRef<HTMLElement>>('walk');
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly intro = viewChild.required<ElementRef<HTMLElement>>('intro');
+  private readonly destination = viewChild.required<ElementRef<HTMLElement>>('destination');
   private readonly labels = viewChildren<ElementRef<HTMLElement>>('label');
 
   readonly loaded = signal(0);
@@ -167,5 +168,14 @@ export class ForestWorldComponent {
     const intro = this.intro().nativeElement;
     intro.style.opacity = String(Math.max(0, 1 - start * 14));
     intro.style.visibility = start > 0.08 ? 'hidden' : 'visible';
+
+    // The quote fades in over the last stretch of the walk, and back out if
+    // the visitor turns round.
+    const end = Math.min(1, Math.max(0, (start - 0.9) / 0.09));
+    const shown = end * end * (3 - 2 * end);
+    const destination = this.destination().nativeElement;
+    destination.style.opacity = shown.toFixed(3);
+    destination.style.transform = `translate(-50%, ${((1 - shown) * 14).toFixed(1)}px)`;
+    destination.style.visibility = shown > 0.01 ? 'visible' : 'hidden';
   }
 }

@@ -51,7 +51,7 @@ const EYE = 1.62;
 
 /** Where the walk starts and ends along the z axis (the path runs toward -z). */
 const START_Z = 6;
-const END_Z = -86;
+const END_Z = -75;
 
 /** The colour of the mist in the photograph, sampled from its horizon. */
 const MIST = new THREE.Color('#a9aaa8');
@@ -906,6 +906,25 @@ export class ForestWorld {
         this.lanternSpots.push(new THREE.Vector3(x + side * 1.55, 1.07, stop.z + 2.2));
       }
     }
+
+    // The end of the path: a round stone dais with one tall lantern on it,
+    // where the walk stops and the quote appears.
+    const z = END_Z - 11;
+    const x = pathX(z);
+    const dais = new THREE.Mesh(new THREE.CylinderGeometry(1.7, 1.85, 0.22, 10), stone);
+    dais.position.set(x, 0.11, z);
+    const step = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.45, 0.12, 10), stone);
+    step.position.set(x, 0.06, z);
+    for (const mesh of [dais, step]) {
+      mesh.castShadow = !this.options.lite;
+      mesh.receiveShadow = true;
+      this.scene.add(mesh);
+    }
+    const shrine = this.lantern(lanternStone, flame, halo);
+    shrine.scale.setScalar(1.9);
+    shrine.position.set(x, 0.22, z);
+    this.scene.add(shrine);
+    this.lanternSpots.push(new THREE.Vector3(x, 0.22 + 1.07 * 1.9, z));
   }
 
   /**
@@ -1079,7 +1098,7 @@ export class ForestWorld {
     const positions = new Float32Array(count * 3);
     const phases = new Float32Array(count);
     for (let i = 0; i < count; i++) {
-      const z = THREE.MathUtils.lerp(START_Z + 2, END_Z - 6, rand());
+      const z = THREE.MathUtils.lerp(START_Z + 2, END_Z - 14, rand());
       const side = rand() < 0.5 ? -1 : 1;
       positions[i * 3] = pathX(z) + side * (0.9 + Math.pow(rand(), 0.7) * 8);
       positions[i * 3 + 1] = 0.25 + Math.pow(rand(), 1.6) * 2.6;
@@ -1343,7 +1362,7 @@ export class ForestWorld {
     // Stepping stones: one flat scanned stone, squashed, turned and resized
     // so each reads as a different stone.
     const steps = [];
-    for (let z = START_Z; z > END_Z - 6; z -= 0.95 + rand() * 0.3) {
+    for (let z = START_Z; z > END_Z - 8.5; z -= 0.95 + rand() * 0.3) {
       steps.push({
         x: pathX(z) + (rand() - 0.5) * 0.4,
         z: z + (rand() - 0.5) * 0.15,
