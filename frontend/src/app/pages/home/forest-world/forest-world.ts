@@ -16,11 +16,9 @@ import { sectionFor } from '../../../data/site.data';
 import { SiteSection } from '../../../models';
 import { ForestWorld, ScreenAnchor, StopAnchor } from './world';
 
-/** One stop on the walk: where it stands, and what its label says. */
+/** One stop on the walk: where it stands, and the page it leads to. */
 interface Stop extends StopAnchor {
   section: SiteSection;
-  /** One line, written for the moment you reach it. */
-  line: string;
 }
 
 /**
@@ -28,8 +26,9 @@ interface Stop extends StopAnchor {
  *
  * A tall section with the 3D forest pinned inside it: scrolling down the
  * section walks the camera up the path. Each page of the site is a stop on
- * the way, marked by a carved stone; as you approach one, its label rises
- * beside the stone and links into the full page.
+ * the way, marked by a carved stone and two lanterns; as you approach one,
+ * its name rises above a lantern and links into the full page. This is the
+ * whole homepage: the walk is the way into the site.
  *
  * The 3D engine lives in world.ts and is loaded lazily (this component sits
  * inside a @defer block), so visitors who never see the walk never download
@@ -54,48 +53,36 @@ export class ForestWorldComponent {
   readonly loaded = signal(0);
   readonly ready = signal(false);
 
-  readonly stops: readonly Stop[] = [
-    {
-      id: 'timeline', z: -16, side: 1, glyph: '道', section: sectionFor('/achievements'),
-      line: 'Every milestone, cut into stone along the way.',
-    },
-    {
-      id: 'karate', z: -25.5, side: -1, glyph: '帯', section: sectionFor('/sports'),
-      line: 'Fifteen years of the same movements. A black belt at the end of it.',
-    },
-    {
-      id: 'journal', z: -35, side: 1, glyph: '記', section: sectionFor('/blog'),
-      line: 'Months written down as they happened.',
-    },
-    {
-      id: 'ideas', z: -44.5, side: -1, glyph: '策', section: sectionFor('/business'),
-      line: 'Ideas argued the way they would be argued in a room.',
-    },
-    {
-      id: 'notes', z: -54, side: 1, glyph: '観', section: sectionFor('/psychology'),
-      line: 'Why people do what they do, with the hole in each theory left showing.',
-    },
-    {
-      id: 'personal', z: -63.5, side: -1, glyph: '好', section: sectionFor('/personal'),
-      line: 'Anime, film, food and long night rides.',
-    },
-    {
-      id: 'about', z: -73, side: 1, glyph: '人', section: sectionFor('/about'),
-      line: 'The person at the top of the path.',
-    },
-  ];
+  /**
+   * The stops, in walking order. Every page of the site has one, because the
+   * walk is the only way in. Two lanterns stand at each stop, and the page's
+   * name hangs above the lantern on the stone's side.
+   */
+  readonly stops: readonly Stop[] = (
+    [
+      ['timeline', '/achievements', '道'],
+      ['karate', '/sports', '帯'],
+      ['journal', '/blog', '記'],
+      ['ideas', '/business', '策'],
+      ['notes', '/psychology', '観'],
+      ['personal', '/personal', '好'],
+      ['about', '/about', '人'],
+      ['resume', '/resume', '履'],
+      ['contact', '/contact', '縁'],
+    ] as const
+  ).map(([id, route, glyph], i) => ({
+    id,
+    glyph,
+    z: -14 - i * 8.5,
+    side: (i % 2 === 0 ? 1 : -1) as 1 | -1,
+    section: sectionFor(route),
+  }));
 
   constructor() {
     // Browser-only work happens after the first render, outside Angular's
     // change detection: the forest redraws 60 times a second and nothing in
     // it needs Angular to re-check the page.
     afterNextRender(() => this.zone.runOutsideAngular(() => this.boot()));
-  }
-
-  /** Jump past the walk to the ordinary page below it. */
-  skip(): void {
-    const el = this.host().nativeElement;
-    window.scrollTo({ top: el.offsetTop + el.offsetHeight, behavior: 'smooth' });
   }
 
   private boot(): void {

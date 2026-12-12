@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import {
   ActivatedRoute,
   NavigationEnd,
@@ -16,9 +16,9 @@ import { SeoService } from './services/seo.service';
 /**
  * The application shell.
  *
- * Holds only things that appear on every page: the belt spine, the navigation,
- * the outlet the router renders pages into, and the footer. Nothing
- * page-specific belongs here (SRS 21).
+ * Holds the things that appear on every page: the belt spine, the navigation,
+ * the outlet the router renders pages into, and the footer. The forest
+ * homepage is the exception: it is shown alone, without any of them.
  */
 @Component({
   selector: 'app-root',
@@ -31,6 +31,9 @@ export class App {
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly seo = inject(SeoService);
 
+  /** True on the homepage, where the forest walk fills the whole screen. */
+  readonly onForest = signal(true);
+
   constructor() {
     /**
      * After every completed navigation, walk down to the route that actually
@@ -42,7 +45,8 @@ export class App {
     this.router.events
       .pipe(
         filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-        map(() => {
+        map((event) => {
+          this.onForest.set(event.urlAfterRedirects.split(/[?#]/)[0] === '/');
           let route = this.activatedRoute;
           while (route.firstChild) route = route.firstChild;
           return route.snapshot;

@@ -51,7 +51,7 @@ const EYE = 1.62;
 
 /** Where the walk starts and ends along the z axis (the path runs toward -z). */
 const START_Z = 6;
-const END_Z = -80;
+const END_Z = -86;
 
 /** The colour of the mist in the photograph, sampled from its horizon. */
 const MIST = new THREE.Color('#a9aaa8');
@@ -218,7 +218,8 @@ export class ForestWorld {
     for (const stop of options.stops) {
       this.anchors.push({
         id: stop.id,
-        position: new THREE.Vector3(pathX(stop.z) + stop.side * 2.1, 2.2, stop.z),
+        // Each stop's link hangs just above the lantern on its side of the path.
+        position: new THREE.Vector3(pathX(stop.z) + stop.side * 1.55, 1.85, stop.z + 2.2),
       });
     }
 
