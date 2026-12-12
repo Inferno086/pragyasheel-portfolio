@@ -1,5 +1,5 @@
 /**
- * A psychology note (SRS 12).
+ * A psychology note.
  *
  * Not an essay and not a blog post. Each note is a small piece of reasoning
  * that runs question -> observation -> hypothesis -> where it breaks. The

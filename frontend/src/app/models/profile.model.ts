@@ -1,6 +1,5 @@
 /**
- * The person. One Profile exists for the whole site; in the future backend
- * this maps to a single row that the admin edits (SRS 27).
+ * The person. One Profile exists for the whole site.
  */
 export interface Profile {
   readonly id: number;

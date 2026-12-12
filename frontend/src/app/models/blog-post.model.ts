@@ -1,5 +1,5 @@
 /**
- * A journal entry (SRS 10).
+ * A journal entry.
  *
  * The field list intentionally mirrors the future `blog_post` table so the
  * migration to the API is a change of data source, not of shape.

@@ -18,12 +18,12 @@ interface PitchStep {
 }
 
 /**
- * Business ideas, presented as pitches (SRS 11).
+ * Business ideas, presented as pitches.
  *
  * The page works like a pitch session: choose an idea, then read the whole
  * argument in the order a founder actually makes it. Selection is held in a
  * signal rather than in the URL, because individual pitch routes belong to a
- * later phase (SRS 44).
+ * later phase.
  */
 @Component({
   selector: 'app-business',

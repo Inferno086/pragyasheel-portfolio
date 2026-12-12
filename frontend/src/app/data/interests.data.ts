@@ -5,7 +5,7 @@ import { Interest } from '../models';
  *
  * Anime sits in this list next to food and riding rather than above them,
  * which is the design decision that keeps the site from reading as a fan page
- * (SRS 47). The notes matter more than the titles - anyone can list One Piece.
+ *. The notes matter more than the titles - anyone can list One Piece.
  */
 export const INTERESTS: readonly Interest[] = [
   {

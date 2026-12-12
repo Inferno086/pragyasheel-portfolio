@@ -17,7 +17,7 @@ import { RevealDirective } from '../../shared/directives/reveal.directive';
 type Filter = AchievementCategory | 'All';
 
 /**
- * The timeline (SRS 8).
+ * The timeline.
  *
  * One continuous line from the first day at the dojo to now, with every part
  * of his life on the same axis. Filtering is done with signals: `filter` holds

@@ -8,7 +8,7 @@ import { Profile } from '../models';
  *
  * Anything marked [confirm] is an inference from the photographs in public/img/
  * and should be checked with Pragyasheel before this goes public. Replace the
- * values here and every page updates - no template needs touching (SRS 25).
+ * values here and every page updates - no template needs touching.
  *
  * Note on voice: the site describes him in the third person, which is how the
  * original pages were written. His own writing - journal entries, psychology

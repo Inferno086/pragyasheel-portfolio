@@ -2,7 +2,7 @@
    PRAGYASHEEL - GLOBAL DESIGN SYSTEM
    =========================================================================
    Everything visual starts here. Pages and components consume these tokens
-   rather than inventing their own colours, sizes or spacing (SRS 49).
+   rather than inventing their own colours, sizes or spacing.
 
    The visual language is a Japanese Buddhist monastery, taken from what is
    actually in one rather than from a colour wheel: light filtered through
@@ -54,7 +54,7 @@
 
   /* --- The belt progression ----------------------------------------------
      Karate rank, desaturated so it reads as a refined detail on paper
-     rather than a set of primary colours. Drives the spine (SRS 18).       */
+     rather than a set of primary colours. Drives the spine.       */
 
   --belt-1: #ddd8c6;  /* white   */
   --belt-2: #c7ab5c;  /* yellow  */
@@ -172,7 +172,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 
 
 /* -------------------------------------------------------------------------
-   3. ACCESSIBILITY BASELINE (SRS 36 - first-class, not an afterthought)
+   3. ACCESSIBILITY BASELINE (first-class, not an afterthought)
    ------------------------------------------------------------------------- */
 
 :focus-visible {

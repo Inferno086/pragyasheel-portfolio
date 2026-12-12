@@ -6,7 +6,7 @@ import { sectionFor } from '../../data/site.data';
 import { PageIntro } from '../../shared/components/page-intro/page-intro';
 
 /**
- * The resume (SRS 14).
+ * The resume.
  *
  * The facts, in the order a recruiter expects them. Everything narrative lives
  * on /about instead, so neither page repeats the other.

@@ -6,7 +6,7 @@ import { BusinessIdea } from '../models';
  * illustrative.
  *
  * Each idea is written the way it would be argued in a room, not the way a
- * blog post is written (SRS 11). The `risks` field is required on purpose -
+ * blog post is written. The `risks` field is required on purpose -
  * a pitch that lists no risks is not a pitch.
  */
 export const BUSINESS_IDEAS: readonly BusinessIdea[] = [

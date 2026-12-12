@@ -4,11 +4,11 @@ import { Routes } from '@angular/router';
  * Every page is loaded lazily with `loadComponent`, so a visitor landing on
  * the homepage downloads the homepage and nothing else. Each page becomes its
  * own JavaScript chunk, which keeps the initial load small as the site grows
- * (SRS 37).
+ *.
  *
  * `title` is picked up by Angular's built-in title strategy and applied to the
  * browser tab automatically. `data.description` is read by the shell and
- * written into the meta description tag (SRS 38).
+ * written into the meta description tag.
  */
 export const routes: Routes = [
   {

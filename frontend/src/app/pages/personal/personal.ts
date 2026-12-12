@@ -13,11 +13,11 @@ interface InterestGroup {
 }
 
 /**
- * Personal (SRS 13).
+ * Personal.
  *
  * Anime sits in the same list as food and riding rather than above it. That
  * single layout decision is what keeps the site from reading as a fan page
- * (SRS 47) - the influence stays in the typography and the section marks, not
+ * - the influence stays in the typography and the section marks, not
  * in cover art.
  */
 @Component({

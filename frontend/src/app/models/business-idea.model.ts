@@ -1,5 +1,5 @@
 /**
- * A business idea, structured as a pitch rather than an article (SRS 11).
+ * A business idea, structured as a pitch rather than an article.
  *
  * The field order follows the order a founder actually argues a case:
  * the problem first, the vision last. Templates can therefore render the

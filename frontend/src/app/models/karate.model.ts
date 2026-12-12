@@ -1,7 +1,7 @@
 import { BeltColour } from './site-section.model';
 
 /**
- * The karate page's data (SRS 9).
+ * The karate page's data.
  *
  * Karate is treated as its own domain rather than a category of achievement,
  * because the site uses the belt progression as a visual system throughout.

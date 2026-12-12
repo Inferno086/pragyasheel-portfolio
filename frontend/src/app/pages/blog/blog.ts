@@ -7,10 +7,10 @@ import { sectionFor } from '../../data/site.data';
 import { PageIntro } from '../../shared/components/page-intro/page-intro';
 
 /**
- * The journal (SRS 10).
+ * The journal.
  *
  * Entries are shown in full rather than as cards linking to detail pages.
- * Individual article routes are listed as a future feature (SRS 44), and a
+ * Individual article routes are listed as a future feature, and a
  * grid of cards whose links go nowhere would be worse than no cards at all.
  * When those routes arrive, this page becomes the list and the content moves.
  */

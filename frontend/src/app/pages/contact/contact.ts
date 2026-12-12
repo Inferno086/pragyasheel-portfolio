@@ -11,13 +11,12 @@ import { sectionFor } from '../../data/site.data';
 import { PageIntro } from '../../shared/components/page-intro/page-intro';
 
 /**
- * Contact (SRS 16).
+ * Contact.
  *
- * There is no backend in this phase, and a form that silently discards what
+ * The site is static, and a form that silently discards what
  * someone typed would be dishonest. So this one composes a `mailto:` link from
  * the fields and hands it to the visitor's mail client - the message really is
- * sent, just not by us. When the Spring Boot API exists, `send()` becomes an
- * HTTP POST and the template does not change.
+ * sent, just not by us.
  *
  * Reactive forms are used because validation lives in the class, where it can
  * be read and tested, rather than being spread through the template.

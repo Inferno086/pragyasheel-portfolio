@@ -15,7 +15,7 @@ import {
  * A 2px rule down the left edge that fills as the page is read, passing
  * through the karate belt order: white, yellow, orange, green, blue, brown,
  * black. It is a reading-progress indicator and the site's central visual
- * metaphor at the same time - progression through repetition (SRS 18).
+ * metaphor at the same time - progression through repetition.
  *
  * It is decorative, so it is hidden from assistive technology entirely.
  *

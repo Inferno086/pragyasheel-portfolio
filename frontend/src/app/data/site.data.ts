@@ -4,12 +4,11 @@ import { SiteSection } from '../models';
  * The kata.
  *
  * A kata is a fixed sequence of movements, practised in order until it is
- * known without thinking. The site is laid out as one: these sections appear
- * in this order on the homepage, and each carries a kanji that names it.
+ * known without thinking. Each section carries a kanji that names it, cut
+ * into its stone on the forest walk.
  *
  * Only five sections sit in the top navigation. The rest are reachable from
- * the index overlay and the footer, which keeps the bar uncrowded (SRS 17)
- * while the homepage stays the real map (SRS 5).
+ * the index overlay and the footer, which keeps the bar uncrowded.
  */
 export const SITE_SECTIONS: readonly SiteSection[] = [
   {

@@ -4,7 +4,7 @@ A personal portfolio site for Pragyasheel: psychology, karate, attar, anime and
 writing. The home page is a walk through a photoreal Japanese forest monastery
 built with Three.js, and each stop on the walk opens a section of the site.
 
-> **Status:** in development. The site is not deployed; this repository stores the code.
+> **Live:** https://inferno086.github.io/pragyasheel-portfolio/ (GitHub Pages, updated on every push to `main`).
 
 ## Repository layout
 
@@ -12,19 +12,17 @@ built with Three.js, and each stop on the walk opens a section of the site.
 .
 ├── frontend/                  Angular 22 single-page app (the whole site)
 │   ├── src/app/pages/         One folder per route (home, about, sports, blog, …)
-│   ├── src/app/data/          Site content as typed data files (no backend)
+│   ├── src/app/data/          Site content as typed data files
 │   ├── src/app/models/        TypeScript interfaces for that content
 │   ├── src/app/shared/        Reusable components and directives
 │   ├── src/app/services/      Content and SEO services
 │   ├── public/img/            Photos of Pragyasheel
 │   └── public/world/          3D forest assets (Poly Haven, CC0)
-└── .github/workflows/         CI (build + test) and an optional manual Pages deploy
+└── .github/workflows/         CI (build + test) and the GitHub Pages deploy
 ```
 
-There is **no backend**. All content lives in `frontend/src/app/data/` as
-TypeScript files, so the site can be served as static files. If a backend is
-added later (for example a contact form or a blog CMS), it should go in a
-sibling `backend/` folder in this same repository.
+The site is entirely static: all content lives in `frontend/src/app/data/` as
+TypeScript files, and the build is plain files served by GitHub Pages.
 
 ## Getting started
 
