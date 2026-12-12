@@ -18,7 +18,11 @@
  *   3. ATMOSPHERE. Exponential fog tuned to the colour of the mist in the
  *      photo, drifting ground mist, dust in the air and soft light shafts,
  *      so the 3D trees dissolve into the photographed ones.
- *   4. A CAMERA THAT BEHAVES LIKE A PERSON. It walks a gently curving path at
+ *   4. NIGHT. The photo is graded day-for-night into moonlit blue. A cool
+ *      moon and sky fill keep the foliage readable; the lanterns throw real
+ *      warm light (a few shared point lights) plus bloom, and fireflies
+ *      drift over the grass.
+ *   5. A CAMERA THAT BEHAVES LIKE A PERSON. It walks a gently curving path at
  *      eye height, eases rather than jumps, and turns slightly toward the
  *      pointer the way your head turns toward movement.
  *
@@ -51,6 +55,21 @@ const END_Z = -80;
 
 /** The colour of the mist in the photograph, sampled from its horizon. */
 const MIST = new THREE.Color('#a9aaa8');
+
+/**
+ * Day-for-night. The photograph was taken on a misty day; like a film crew
+ * shooting "night" at noon, the dome is desaturated and pushed down into
+ * moonlit blue. The same tint colours the fog, so 3D and photo still meet.
+ * Linear RGB multipliers.
+ */
+const NIGHT_TINT = new THREE.Color().setRGB(0.13, 0.18, 0.27, THREE.LinearSRGBColorSpace);
+const NIGHT_MIST = MIST.clone().multiply(NIGHT_TINT);
+
+/** Where the moon hangs: high, ahead and to the left, behind the canopy. */
+const MOON_DIR = new THREE.Vector3(-0.42, 0.55, -0.72).normalize();
+
+/** Warm lantern light. */
+const LANTERN = new THREE.Color('#ffab66');
 
 /** A stop on the path: a place in the forest that stands for a page. */
 export interface StopAnchor {
@@ -146,8 +165,13 @@ export class ForestWorld {
   private sun!: THREE.DirectionalLight;
   private shafts: THREE.Mesh[] = [];
   private mist: THREE.Mesh[] = [];
-  private motes?: THREE.Points;
+  private fireflies?: THREE.Points;
+  private moon?: THREE.Sprite;
   private glows: THREE.Sprite[] = [];
+  /** Every lantern's flame, in world space. */
+  private readonly lanternSpots: THREE.Vector3[] = [];
+  /** A few real lights that follow the nearest lanterns (see updateLanternLights). */
+  private readonly lanternLights: THREE.PointLight[] = [];
   private readonly grassTime = { value: 0 };
   private paperMaterial?: THREE.MeshStandardMaterial;
   private poolMaterial?: THREE.MeshBasicMaterial;
@@ -185,8 +209,8 @@ export class ForestWorld {
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
     this.camera = new THREE.PerspectiveCamera(52, 1, 0.1, 400);
-    this.scene.fog = new THREE.FogExp2(MIST, lite ? 0.04 : 0.036);
-    this.scene.background = MIST.clone();
+    this.scene.fog = new THREE.FogExp2(NIGHT_MIST, lite ? 0.04 : 0.036);
+    this.scene.background = NIGHT_MIST.clone();
 
     this.manager.onProgress = (_url, loaded, total) =>
       options.onProgress?.(total ? loaded / total : 0);
@@ -249,6 +273,11 @@ export class ForestWorld {
     // Narrow screens get a wider lens so the path is not a slit.
     this.camera.fov = width < height ? 68 : 52;
     this.camera.updateProjectionMatrix();
+    // Pixels per metre at one metre away, so fireflies keep their real size.
+    if (this.fireflies) {
+      const pixels = height * this.renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)));
+      (this.fireflies.material as THREE.ShaderMaterial).uniforms['scale'].value = pixels;
+    }
   }
 
   /** Renders one frame immediately; used for the first paint and for tests. */
@@ -289,7 +318,9 @@ export class ForestWorld {
     this.buildStops();
     this.buildShafts(rand);
     this.buildMist(rand);
-    this.buildMotes(rand);
+    this.buildFireflies(rand);
+    this.buildMoon();
+    this.buildLanternLights();
     this.buildGrass(rand);
     this.loadModels(rand);
     this.buildPost();
@@ -332,7 +363,8 @@ export class ForestWorld {
     const env = this.texture('sky/misty_pines_1k.jpg', true);
     env.mapping = THREE.EquirectangularReflectionMapping;
     this.scene.environment = env;
-    this.scene.environmentIntensity = 0.9;
+    // At night the sky barely lights anything; it only lifts the blacks.
+    this.scene.environmentIntensity = 0.08;
 
     // Height = how high the photographer's camera was; radius = how far away
     // the photographed ground meets the horizon. Tuned by eye.
@@ -340,17 +372,32 @@ export class ForestWorld {
     const material = this.skybox.material as THREE.MeshBasicMaterial;
     material.fog = false;
     material.depthWrite = false;
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms['nightTint'] = { value: NIGHT_TINT };
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform vec3 nightTint;')
+        .replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+          // Day-for-night: drain the colour, then push into moonlit blue. The
+          // bright mist between the trunks becomes a faint luminous haze.
+          float l = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+          diffuseColor.rgb = mix(vec3(l), diffuseColor.rgb, 0.35) * nightTint;
+          diffuseColor.rgb *= 0.75 + 0.5 * smoothstep(0.25, 0.7, l);`,
+        );
+    };
     this.skybox.renderOrder = -1;
     this.skybox.position.y = 2.2;
     this.scene.add(this.skybox);
   }
 
   private buildLight(): void {
-    // Overcast light: mostly from the sky, a little warmer from one side.
-    this.scene.add(new THREE.HemisphereLight('#dfe3da', '#4a4636', 0.55));
+    // Night: a cool, dim sky fill keeps every leaf readable in the dark...
+    this.scene.add(new THREE.HemisphereLight('#6f86b4', '#1b1712', 0.9));
 
-    this.sun = new THREE.DirectionalLight('#fff2dc', 1.15);
-    this.sun.position.set(-18, 32, 10);
+    // ...and the moon, filtered through the canopy, throws soft blue shadows.
+    this.sun = new THREE.DirectionalLight('#a9bfe6', 1.1);
+    this.sun.position.copy(MOON_DIR).multiplyScalar(40);
     this.sun.castShadow = !this.options.lite;
     this.sun.shadow.mapSize.set(2048, 2048);
     this.sun.shadow.bias = -0.0004;
@@ -811,12 +858,12 @@ export class ForestWorld {
   private buildStops(): void {
     const stone = this.pbr('mossy_rock', [1, 1.6], { color: '#aeada4' });
     const lanternStone = this.pbr('mossy_rock', [1, 1], { color: '#b5b3a8' });
-    const flame = new THREE.MeshBasicMaterial({ color: '#ffe2b0', fog: false });
+    const flame = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffe2b0').multiplyScalar(3), fog: false });
     const halo = new THREE.SpriteMaterial({
       map: this.radialTexture('#ffcf8a'),
-      color: '#ffb36a',
+      color: '#ffa65a',
       transparent: true,
-      opacity: 0.5,
+      opacity: 0.6,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       fog: false,
@@ -855,6 +902,7 @@ export class ForestWorld {
         const lantern = this.lantern(lanternStone, flame, halo);
         lantern.position.set(x + side * 1.55, 0, stop.z + 2.2);
         this.scene.add(lantern);
+        this.lanternSpots.push(new THREE.Vector3(x + side * 1.55, 1.07, stop.z + 2.2));
       }
     }
   }
@@ -896,7 +944,7 @@ export class ForestWorld {
       color: '#3a2a1c',
       emissive: new THREE.Color('#ffae5c'),
       emissiveMap: this.shojiTexture(),
-      emissiveIntensity: 1.6,
+      emissiveIntensity: 3.2,
       roughness: 1,
       side: THREE.DoubleSide,
     });
@@ -923,7 +971,7 @@ export class ForestWorld {
     add(new THREE.SphereGeometry(0.075, 14, 10), 1.74).scale.y = 1.25;
 
     const glow = new THREE.Sprite(halo.clone());
-    glow.scale.setScalar(1.25);
+    glow.scale.setScalar(1.7);
     glow.position.y = 1.07;
     group.add(glow);
     this.glows.push(glow);
@@ -934,7 +982,7 @@ export class ForestWorld {
       (this.poolMaterial ??= new THREE.MeshBasicMaterial({
         map: this.radialTexture('#ff9a45'),
         transparent: true,
-        opacity: 0.32,
+        opacity: 0.2,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
         polygonOffset: true,
@@ -970,7 +1018,7 @@ export class ForestWorld {
     });
   }
 
-  /** Soft beams of light coming down through the canopy. */
+  /** Soft beams of moonlight coming down through gaps in the canopy. */
   private buildShafts(rand: () => number): void {
     const texture = this.shaftTexture();
     for (let i = 0; i < (this.options.lite ? 5 : 9); i++) {
@@ -982,14 +1030,14 @@ export class ForestWorld {
         depthWrite: false,
         fog: false,
         side: THREE.DoubleSide,
-        color: '#fff4dd',
+        color: '#9fbbe8',
       });
       const shaft = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), material);
       const z = THREE.MathUtils.lerp(-2, END_Z - 10, (i + rand() * 0.6) / 9);
       const width = 1.8 + rand() * 2.6;
       shaft.scale.set(width, 26, 1);
       shaft.position.set(pathX(z) + (rand() - 0.5) * 10, 11, z);
-      shaft.userData = { base: 0.05 + rand() * 0.06, phase: rand() * 10, lean: 0.32 + rand() * 0.1 };
+      shaft.userData = { base: 0.07 + rand() * 0.07, phase: rand() * 10, lean: 0.32 + rand() * 0.1 };
       this.shafts.push(shaft);
       this.scene.add(shaft);
     }
@@ -1005,9 +1053,9 @@ export class ForestWorld {
       map.repeat.set(1.5, 1);
       const material = new THREE.MeshBasicMaterial({
         map,
-        color: '#e3e5df',
+        color: '#55657e',
         transparent: true,
-        opacity: 0.22 + rand() * 0.18,
+        opacity: 0.2 + rand() * 0.16,
         depthWrite: false,
         side: THREE.DoubleSide,
       });
@@ -1020,30 +1068,136 @@ export class ForestWorld {
     }
   }
 
-  /** Dust and spores hanging in the air, catching the light. */
-  private buildMotes(rand: () => number): void {
-    const count = this.options.lite ? 300 : 900;
+  /**
+   * Fireflies drifting over the grass along the whole path. Each one wanders
+   * on its own slow loop and glows for a moment, then goes dark, so the wood
+   * always has a few sparks of life in it.
+   */
+  private buildFireflies(rand: () => number): void {
+    const count = this.options.lite ? 220 : 520;
     const positions = new Float32Array(count * 3);
+    const phases = new Float32Array(count);
     for (let i = 0; i < count; i++) {
-      positions[i * 3] = (rand() - 0.5) * 16;
-      positions[i * 3 + 1] = rand() * 5;
-      positions[i * 3 + 2] = (rand() - 0.5) * 22;
+      const z = THREE.MathUtils.lerp(START_Z + 2, END_Z - 6, rand());
+      const side = rand() < 0.5 ? -1 : 1;
+      positions[i * 3] = pathX(z) + side * (0.9 + Math.pow(rand(), 0.7) * 8);
+      positions[i * 3 + 1] = 0.25 + Math.pow(rand(), 1.6) * 2.6;
+      positions[i * 3 + 2] = z;
+      phases[i] = rand();
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    this.motes = new THREE.Points(
+    geometry.setAttribute('phase', new THREE.BufferAttribute(phases, 1));
+    this.fireflies = new THREE.Points(
       geometry,
-      new THREE.PointsMaterial({
-        size: 0.022,
-        map: this.radialTexture('#ffffff'),
+      new THREE.ShaderMaterial({
+        uniforms: {
+          time: { value: 0 },
+          scale: { value: 800 },
+          color: { value: new THREE.Color('#d6ff6b') },
+        },
+        vertexShader: `
+          attribute float phase;
+          uniform float time;
+          uniform float scale;
+          varying float vGlow;
+          void main() {
+            vec3 p = position;
+            float t = time * (0.18 + phase * 0.14);
+            p.x += sin(t + phase * 31.0) * 0.6 + sin(t * 2.3 + phase * 7.0) * 0.15;
+            p.y += sin(t * 1.3 + phase * 17.0) * 0.3;
+            p.z += cos(t * 0.9 + phase * 23.0) * 0.6;
+            // Mostly dark, with a slow swell of light every few seconds.
+            float blink = sin(time * (0.5 + phase * 0.7) + phase * 60.0);
+            vGlow = 0.06 + pow(max(blink, 0.0), 4.0);
+            vec4 mv = modelViewMatrix * vec4(p, 1.0);
+            vGlow *= exp(-max(-mv.z - 4.0, 0.0) * 0.06);
+            // A firefly's glow is a few centimetres across, more while it is lit.
+            gl_PointSize = min(scale * (0.06 + 0.1 * vGlow) / -mv.z, 48.0);
+            gl_Position = projectionMatrix * mv;
+          }`,
+        fragmentShader: `
+          uniform vec3 color;
+          varying float vGlow;
+          void main() {
+            float d = length(gl_PointCoord - 0.5) * 2.0;
+            float core = smoothstep(1.0, 0.0, d);
+            gl_FragColor = vec4(color * vGlow * core * core * 4.0, 1.0);
+          }`,
         transparent: true,
-        opacity: 0.55,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
-        color: '#fffbea',
       }),
     );
-    this.scene.add(this.motes);
+    this.fireflies.frustumCulled = false;
+    this.scene.add(this.fireflies);
+  }
+
+  /** A soft moon glow high in the canopy; the trees in front of it cut it up. */
+  private buildMoon(): void {
+    this.moon = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: this.radialTexture('#dce8ff'),
+        color: '#9db4dc',
+        transparent: true,
+        opacity: 0.55,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        fog: false,
+      }),
+    );
+    this.moon.scale.setScalar(34);
+    this.scene.add(this.moon);
+  }
+
+  /**
+   * Twenty lanterns cannot all be real lights: every light costs every
+   * blade of grass. Instead a handful of point lights are shared out. Light
+   * k always serves a lantern whose index is k modulo the light count, and
+   * picks whichever of those is nearest, so the hand-over happens far away,
+   * where its light has already faded to nothing.
+   */
+  private buildLanternLights(): void {
+    const count = Math.min(this.lanternSpots.length, this.options.lite ? 4 : 8);
+    for (let i = 0; i < count; i++) {
+      const light = new THREE.PointLight(LANTERN, 0, 8, 2);
+      this.lanternLights.push(light);
+      this.scene.add(light);
+    }
+  }
+
+  private updateLanternLights(elapsed: number): void {
+    const n = this.lanternLights.length;
+    if (!n) return;
+    // Lanterns sharing a light stand n/2 stops apart; the hand-over happens
+    // halfway, so each light must have faded out by then.
+    const reach = (n / 4) * this.stopSpacing();
+    for (let k = 0; k < n; k++) {
+      let best: THREE.Vector3 | undefined;
+      let bestD = Infinity;
+      for (let i = k; i < this.lanternSpots.length; i += n) {
+        const d = this.lanternSpots[i].distanceTo(this.camera.position);
+        if (d < bestD) {
+          bestD = d;
+          best = this.lanternSpots[i];
+        }
+      }
+      const light = this.lanternLights[k];
+      if (!best) {
+        light.intensity = 0;
+        continue;
+      }
+      light.position.copy(best);
+      const flicker = 1 + 0.08 * Math.sin(elapsed * 3.1 + k * 1.7) + 0.05 * Math.sin(elapsed * 7.3 + k * 4.1);
+      light.intensity = 3.4 * flicker * (1 - THREE.MathUtils.smoothstep(bestD, reach * 0.55, reach * 0.95));
+    }
+  }
+
+  /** Average distance between stops along the path, in metres. */
+  private stopSpacing(): number {
+    const zs = this.options.stops.map((s) => s.z);
+    if (zs.length < 2) return 10;
+    return (Math.max(...zs) - Math.min(...zs)) / (zs.length - 1);
   }
 
   /** Scanned boulders and a fallen log. */
@@ -1275,7 +1429,7 @@ export class ForestWorld {
     if (this.options.lite) return;
     const composer = new EffectComposer(this.renderer);
     composer.addPass(new RenderPass(this.scene, this.camera));
-    composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), 0.28, 0.7, 0.86));
+    composer.addPass(new UnrealBloomPass(new THREE.Vector2(512, 512), 0.6, 0.55, 0.72));
     composer.addPass(new OutputPass());
     this.grainPass = new ShaderPass({
       uniforms: {
@@ -1326,8 +1480,12 @@ export class ForestWorld {
     }
 
     // Keep the sharp part of the shadow map around the visitor.
-    this.sun.position.set(this.camera.position.x - 18, 32, z + 4);
-    this.sun.target.position.set(this.camera.position.x, 0, z - 10);
+    this.sun.target.position.set(this.camera.position.x, 0, z - 8);
+    this.sun.position.copy(MOON_DIR).multiplyScalar(40).add(this.sun.target.position);
+    if (this.moon) this.moon.position.copy(MOON_DIR).multiplyScalar(150).add(this.camera.position);
+
+    this.updateLanternLights(elapsed);
+    if (this.fireflies) (this.fireflies.material as THREE.ShaderMaterial).uniforms['time'].value = elapsed;
 
     for (const shaft of this.shafts) {
       const d = shaft.userData as { base: number; phase: number; lean: number };
@@ -1344,12 +1502,6 @@ export class ForestWorld {
       const map = (sheet.material as THREE.MeshBasicMaterial).map!;
       map.offset.x += (sheet.userData as { speed: number }).speed * dt * 4;
       sheet.lookAt(this.camera.position.x, sheet.position.y, this.camera.position.z);
-    }
-
-    if (this.motes) {
-      this.motes.position.set(this.camera.position.x, 0, z - 6);
-      this.motes.rotation.y = elapsed * 0.01;
-      this.motes.position.y = Math.sin(elapsed * 0.2) * 0.15;
     }
 
     this.grassTime.value = elapsed;
