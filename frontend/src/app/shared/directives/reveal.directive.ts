@@ -12,7 +12,7 @@ import {
  *
  * Used sparingly and on purpose. Applying this to every section is the thing
  * that makes a page feel machine-generated, so it is reserved for the few
- * places where the eye should be led (SRS 19).
+ * places where the eye should be led.
  *
  * A directive is a class that attaches behaviour to an existing element,
  * rather than rendering markup of its own. Usage:

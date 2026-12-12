@@ -6,7 +6,7 @@ import { sectionFor } from '../../data/site.data';
 import { PageIntro } from '../../shared/components/page-intro/page-intro';
 
 /**
- * Psychology notes (SRS 12).
+ * Psychology notes.
  *
  * The structure is the content. Each note lays out its question, what
  * prompted it, the current guess, and where that guess falls apart - and the

@@ -27,26 +27,10 @@ import { RESUME } from '../data/resume.data';
  * ============================================================================
  *
  * Every page asks this service for content. No page imports a data file
- * directly. That single rule is what makes the future backend migration
- * cheap (SRS 26).
+ * directly, so the content can be reorganised without touching any page.
  *
- * Today each method wraps a local array in `of(...)`, which turns a plain
- * value into an Observable - a stream that emits once and completes. That
- * matters because `HttpClient` also returns Observables. So when the Spring
- * Boot API exists, the change is one line per method:
- *
- *     // now
- *     getBlogPosts(): Observable<readonly BlogPost[]> {
- *       return of(BLOG_POSTS);
- *     }
- *
- *     // later
- *     getBlogPosts(): Observable<readonly BlogPost[]> {
- *       return this.http.get<BlogPost[]>('/api/blog');
- *     }
- *
- * The components, templates and CSS do not change at all, because they were
- * already subscribing to a stream rather than reading an array.
+ * Each method wraps a local array in `of(...)`, which turns a plain value into
+ * an Observable - a stream that emits once and completes.
  *
  * `providedIn: 'root'` registers one shared instance for the whole app, so
  * any component can inject it without the module ever listing it.

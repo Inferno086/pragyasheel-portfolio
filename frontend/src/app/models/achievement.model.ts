@@ -1,5 +1,5 @@
 /**
- * A single milestone on the timeline (SRS 8).
+ * A single milestone on the timeline.
  *
  * Achievements from every part of his life share one shape so the timeline
  * can interleave a black belt, a degree and a first paying customer in one

@@ -14,7 +14,7 @@ import { PRIMARY_NAV, SITE_SECTIONS } from '../../../data/site.data';
  *
  * There are nine sections and a top bar has room for about five, so the bar
  * carries the five most-visited routes and an "Index" control that opens the
- * complete map (SRS 17). The same overlay serves as the mobile menu, which
+ * complete map. The same overlay serves as the mobile menu, which
  * means there is one navigation surface to maintain rather than two.
  */
 @Component({

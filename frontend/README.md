@@ -1,7 +1,7 @@
 # Pragyasheel — frontend
 
 Angular 22 frontend for the Pragyasheel portfolio. See the [root README](../README.md) for an overview.
-Frontend-only for now, with mock data. No backend, by design.
+A fully static site: all content is in `src/app/data/`.
 
 ## Running it
 
@@ -128,12 +128,11 @@ If you add motion, guard it the way `reveal.directive.ts` does.
 
 ## What is deliberately not built yet
 
-Per SRS §44 and §54, these are later phases and were left out on purpose:
+These were left out on purpose:
 
 - Individual routes for articles, pitches and notes. This is why the journal
   shows entries in full and the business page uses a tab panel — a grid of
   cards whose links go nowhere is worse than no cards.
-- Any backend, auth, comments, or admin UI.
 - A real contact endpoint. The form composes a `mailto:` link instead, so it
   is honest about what it does.
 
@@ -141,5 +140,4 @@ Per SRS §44 and §54, these are later phases and were left out on purpose:
 
 `.github/workflows/deploy.yml` at the repository root builds and publishes to
 GitHub Pages on every push to `main`. Set **Settings → Pages → Source** to
-**GitHub Actions** once, and read the comment at the top of that file if your
-repository root is not the folder containing `Code/`.
+**GitHub Actions** once.

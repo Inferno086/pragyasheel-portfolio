@@ -3,7 +3,7 @@ import { PsychologyNote } from '../models';
 /**
  * PLACEHOLDER CONTENT - illustrative notes in his voice.
  *
- * These are not essays and not blog posts (SRS 12). Each is a small piece of
+ * These are not essays and not blog posts. Each is a small piece of
  * reasoning with its weakest point stated openly, which is the thing that
  * makes the section worth having.
  */

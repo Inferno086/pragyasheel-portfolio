@@ -8,7 +8,7 @@ import { SectionMark } from '../../shared/components/section-mark/section-mark';
 import { RevealDirective } from '../../shared/directives/reveal.directive';
 
 /**
- * Karate (SRS 9).
+ * Karate.
  *
  * The page leans on progression and repetition rather than on martial-arts
  * imagery. The belt ladder is the centrepiece; the Japanese terms are included

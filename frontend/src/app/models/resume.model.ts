@@ -1,5 +1,5 @@
 /**
- * The professional record (SRS 14).
+ * The professional record.
  *
  * Separate from Achievement: the timeline tells a story, the resume states
  * facts in the order a recruiter expects to find them.

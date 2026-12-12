@@ -7,7 +7,7 @@ import { BusinessIdea } from '../../../models';
  * A business idea in list form.
  *
  * Leads with the problem rather than the product name, because that is the
- * order the pitch itself is argued in (SRS 11). The stage badge is the one
+ * order the pitch itself is argued in. The stage badge is the one
  * piece of chrome here, and it earns its place: "Running" means he has
  * actually sold something, which is the difference between this and a
  * notebook full of ideas.

@@ -10,7 +10,7 @@ import { SectionMark } from '../../shared/components/section-mark/section-mark';
 /**
  * About: the narrative version of him.
  *
- * Deliberately not a prose copy of the resume (SRS 15). This page carries the
+ * Deliberately not a prose copy of the resume. This page carries the
  * story; /resume carries the facts.
  */
 @Component({

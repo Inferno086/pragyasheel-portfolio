@@ -6,7 +6,7 @@ import { SectionMark } from '../section-mark/section-mark';
  * The opening block of every inner page: section mark, title, and a standfirst.
  *
  * Having one component own this is what stops the nine pages from drifting
- * into nine slightly different headers (SRS 49).
+ * into nine slightly different headers.
  *
  * `<ng-content>` projects whatever the parent puts inside the tag, so a page
  * can append buttons or figures below the standfirst without this component

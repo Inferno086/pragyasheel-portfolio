@@ -5,7 +5,7 @@ import { Achievement } from '../models';
  *
  * Deliberately interleaved rather than grouped by category. Read in order,
  * a belt grading sits next to a first paying customer, which is the point the
- * timeline is making (SRS 8).
+ * timeline is making.
  */
 export const ACHIEVEMENTS: readonly Achievement[] = [
   {

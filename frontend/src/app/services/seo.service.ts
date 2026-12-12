@@ -3,7 +3,7 @@ import { Meta } from '@angular/platform-browser';
 
 /**
  * Keeps the page description and social-sharing tags in step with the route
- * (SRS 38).
+ *.
  *
  * The page *title* is handled by the router itself: each route in
  * app.routes.ts declares a `title`, and Angular's built-in TitleStrategy

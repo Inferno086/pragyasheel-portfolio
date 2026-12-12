@@ -1,9 +1,9 @@
 /**
- * Something he cares about outside work (SRS 13).
+ * Something he cares about outside work.
  *
  * Anime and Japanese culture sit here alongside food, riding and reading -
  * deliberately not given their own page, so the site never tips into looking
- * like a fan page (SRS 47).
+ * like a fan page.
  */
 export interface Interest {
   readonly id: number;
