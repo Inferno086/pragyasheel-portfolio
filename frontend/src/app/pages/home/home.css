@@ -567,3 +567,5 @@
 
   .belt { grid-template-columns: 1.75rem 1fr auto; gap: var(--s-3); }
 }
+
+.world-placeholder { height: 100svh; background: #a9aaa8; }

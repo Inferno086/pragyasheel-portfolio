@@ -47,8 +47,10 @@ export const PROFILE: Profile = {
   ],
 
   /**
-   * Not written for the website. He wrote these about himself on a whiteboard
-   * and someone photographed it (Content/ image 4). Reproduced exactly.
+   * Not his own words about himself. His classmates went round the room
+   * writing a few words for each person, and this was the list on the board
+   * for him (Content/ image 4). Generic by design - the same exercise was
+   * done for everyone - so treat it as colour, not as self-description.
    */
   traits: [
     'Confident',
