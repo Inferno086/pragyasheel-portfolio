@@ -1,8 +1,8 @@
 import { BusinessIdea } from '../models';
 
 /**
- * PLACEHOLDER CONTENT - the attar business appears to be real (Content/ image
- * 5); its numbers here are invented and must be replaced. The other two are
+ * PLACEHOLDER CONTENT - the attar business appears to be real (public/img/
+ * pragyasheel-attar.jpg); its numbers here are invented and must be replaced. The other two are
  * illustrative.
  *
  * Each idea is written the way it would be argued in a room, not the way a
