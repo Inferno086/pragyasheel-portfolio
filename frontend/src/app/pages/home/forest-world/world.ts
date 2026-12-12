@@ -29,6 +29,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GroundedSkybox } from 'three/addons/objects/GroundedSkybox.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -119,6 +120,7 @@ export class ForestWorld {
   private mist: THREE.Mesh[] = [];
   private motes?: THREE.Points;
   private glows: THREE.Sprite[] = [];
+  private readonly grassTime = { value: 0 };
   private paperMaterial?: THREE.MeshStandardMaterial;
   private poolMaterial?: THREE.MeshBasicMaterial;
 
@@ -260,6 +262,7 @@ export class ForestWorld {
     this.buildShafts(rand);
     this.buildMist(rand);
     this.buildMotes(rand);
+    this.buildGrass(rand);
     this.loadModels(rand);
     this.buildPost();
   }
@@ -378,6 +381,7 @@ export class ForestWorld {
           float wobble = 0.5 * sin(vWorldPos.z * 0.8) * sin(vWorldPos.x * 1.3 + 2.0);
           float worn = 1.0 - smoothstep(0.9, 2.4, abs(vWorldPos.x - pathCentre) + wobble);
           vec3 litter = texture2D(pathMap, vWorldPos.xz * 0.33).rgb;
+          diffuseColor.rgb *= mix(vec3(0.82, 1.0, 0.7), vec3(1.0), worn); // greener moss away from the path
           diffuseColor.rgb = mix(diffuseColor.rgb, litter * vec3(0.85, 0.8, 0.75), worn * 0.85);
           // Break up the tiling with slow patches of darker, damper ground.
           float patchA = sin(vWorldPos.x * 0.21) * sin(vWorldPos.z * 0.17);
@@ -538,8 +542,8 @@ export class ForestWorld {
 
   /**
    * Real trees: Poly Haven's scanned pine (three shapes), cut down for the
-   * web. Trunks and branches are kept, needles are thinned to sparse tufts so
-   * the crowns read as misty, and phones skip the needles altogether.
+   * web. Trunks and branches are kept; the millions of needle triangles are
+   * replaced by a few thousand needle cards placed where the real tufts were.
    */
   private realTrees(spots: THREE.Vector3[], rand: () => number, fallback: () => void): void {
     const lite = this.options.lite;
@@ -564,13 +568,14 @@ export class ForestWorld {
             const source = o as THREE.Mesh;
             if (!source.isMesh) return;
             const material = source.material as THREE.MeshStandardMaterial;
-            const needles = material.name.includes('twig');
-            if (needles && lite) return;
+            const needles = material.name.includes('foliage');
             if (!tuned.has(material)) {
               tuned.add(material);
               material.envMapIntensity = 0.6;
               if (needles) {
-                material.color.set('#9aa48c');
+                material.color.set('#b9c4a4');
+                material.alphaToCoverage = true;
+                material.roughness = 0.95;
               } else {
                 material.color.set('#c4bcb0');
               }
@@ -581,7 +586,7 @@ export class ForestWorld {
             const local = source.matrixWorld;
             const mesh = new THREE.InstancedMesh(source.geometry, material, places.length);
             places.forEach((m, i) => mesh.setMatrixAt(i, new THREE.Matrix4().multiplyMatrices(m, local)));
-            mesh.castShadow = !lite && !needles;
+            mesh.castShadow = !lite;
             mesh.receiveShadow = true;
             mesh.frustumCulled = false;
             this.scene.add(mesh);
@@ -594,6 +599,103 @@ export class ForestWorld {
         fallback();
       },
     );
+  }
+
+  /**
+   * A soft carpet of grass: a few hundred thousand thin, tapered blades drawn
+   * as one instanced mesh, in patchy clumps that thin out on the worn path,
+   * each blade a slightly different green, all swaying gently in the breeze.
+   */
+  private buildGrass(rand: () => number): void {
+    const lite = this.options.lite;
+    // One instance is a small tuft of three blades leaning slightly apart.
+    const parts: THREE.BufferGeometry[] = [];
+    for (let k = 0; k < 3; k++) {
+      const g = new THREE.PlaneGeometry(0.03, 1, 1, 3);
+      g.translate(0, 0.5, 0);
+      const gp = g.attributes['position'] as THREE.BufferAttribute;
+      const gn = g.attributes['normal'] as THREE.BufferAttribute;
+      const lean = (k - 1) * 0.22;
+      const h = 1 - Math.abs(k - 1) * 0.25;
+      for (let i = 0; i < gp.count; i++) {
+        const y = gp.getY(i);
+        gp.setX(i, gp.getX(i) * (1 - Math.pow(y, 1.4) * 0.92) + lean * y * y);
+        gp.setY(i, y * h);
+        gp.setZ(i, y * y * 0.18);
+        // Normals point mostly up, so blades take the same soft light as the ground.
+        gn.setXYZ(i, 0, 0.92, 0.38);
+      }
+      g.rotateY((k * Math.PI * 2) / 3);
+      parts.push(g);
+    }
+    const blade = mergeGeometries(parts);
+
+    const count = lite ? 100000 : 360000;
+    const grass = new THREE.InstancedMesh(blade, this.grassMaterial(), count);
+    const m = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const e = new THREE.Euler();
+    const colour = new THREE.Color();
+    const clear = this.options.stops.map((s) => s.z);
+    let n = 0;
+    for (let tries = 0; n < count && tries < count * 4; tries++) {
+      const z = THREE.MathUtils.lerp(16, -104, rand());
+      const offset = (rand() < 0.5 ? -1 : 1) * 14 * Math.pow(rand(), 1.7);
+      const x = pathX(z) + offset;
+      const fromPath = Math.abs(offset);
+      if (fromPath < 0.55) continue;
+      if (fromPath < 1.5 && rand() < 0.75) continue;
+      // Patchy clumps rather than an even lawn.
+      const patch = 0.5 + 0.5 * Math.sin(x * 0.55 + 1.3) * Math.sin(z * 0.47 - 0.6);
+      if (rand() > 0.25 + patch * 0.75) continue;
+      if (clear.some((cz) => Math.hypot(x - pathX(cz), z - cz) < 1.2)) continue;
+      const height = 0.12 + rand() * 0.26 + patch * 0.12;
+      e.set((rand() - 0.5) * 0.5, rand() * Math.PI * 2, (rand() - 0.5) * 0.5);
+      q.setFromEuler(e);
+      m.compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(0.6 + rand() * 0.8, height, 1));
+      grass.setMatrixAt(n, m);
+      const dry = rand() < 0.08;
+      colour.setHSL(dry ? 0.13 : 0.25 + (rand() - 0.5) * 0.05, dry ? 0.35 : 0.5 + rand() * 0.2, dry ? 0.3 : 0.2 + rand() * 0.12);
+      grass.setColorAt(n, colour);
+      n++;
+    }
+    grass.count = n;
+    grass.frustumCulled = false;
+    grass.receiveShadow = true;
+    this.scene.add(grass);
+  }
+
+  private grassMaterial(): THREE.MeshStandardMaterial {
+    const material = new THREE.MeshStandardMaterial({
+      color: '#ffffff',
+      roughness: 0.92,
+      side: THREE.DoubleSide,
+      envMapIntensity: 0.7,
+    });
+    material.onBeforeCompile = (shader) => {
+      shader.uniforms['uTime'] = this.grassTime;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nuniform float uTime;\nvarying float vBladeY;')
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+          vBladeY = position.y;
+          vec3 root = instanceMatrix[3].xyz;
+          float gust = sin(uTime * 0.7 + root.x * 0.15 + root.z * 0.1) * 0.5 + 0.5;
+          float sway = sin(uTime * 1.9 + root.x * 0.8 + root.z * 0.6) * (0.05 + 0.09 * gust);
+          transformed.x += sway * position.y * position.y;
+          transformed.z += sway * 0.6 * position.y * position.y;`,
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying float vBladeY;')
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+          // Darker, damper at the root; light catches the tips.
+          diffuseColor.rgb *= mix(0.4, 1.0, smoothstep(0.0, 1.0, vBladeY));`,
+        );
+    };
+    return material;
   }
 
   /** A weathered stone torii at the foot of the path. */
@@ -877,44 +979,8 @@ export class ForestWorld {
     this.scene.add(this.motes);
   }
 
-  /** Scanned ferns, boulders and a fallen log. */
+  /** Scanned boulders and a fallen log. */
   private loadModels(rand: () => number): void {
-    this.pending++;
-    this.gltf.load(ASSETS + 'models/fern_02/fern_02_1k.gltf', (gltf) => {
-      this.pending--;
-      const meshes: THREE.Mesh[] = [];
-      gltf.scene.traverse((o) => {
-        if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh);
-      });
-      const per = this.options.lite ? 200 : 520;
-      for (const source of meshes) {
-        const material = source.material as THREE.MeshStandardMaterial;
-        this.naturalFoliage(material);
-        const geometry = source.geometry.clone();
-        geometry.applyMatrix4(new THREE.Matrix4().makeTranslation(
-          -source.position.x, -source.position.y, -source.position.z,
-        ));
-        const ferns = new THREE.InstancedMesh(geometry, material, per);
-        let n = 0;
-        for (let tries = 0; n < per && tries < per * 6; tries++) {
-          const z = THREE.MathUtils.lerp(14, -110, rand());
-          const offset = (rand() < 0.5 ? -1 : 1) * THREE.MathUtils.lerp(1.0, 16, Math.pow(rand(), 1.7));
-          const x = pathX(z) + offset;
-          ferns.setMatrixAt(
-            n++,
-            new THREE.Matrix4().compose(
-              new THREE.Vector3(x, 0, z),
-              new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rand() * Math.PI * 2, 0)),
-              new THREE.Vector3(1, 1, 1).multiplyScalar(1.1 + rand() * 1.5),
-            ),
-          );
-        }
-        ferns.count = n;
-        ferns.receiveShadow = true;
-        this.scene.add(ferns);
-      }
-    });
-
     for (const set of ['rock_moss_set_01', 'rock_moss_set_02']) {
       this.pending++;
       this.gltf.load(ASSETS + `models/${set}/${set}_1k.gltf`, (gltf) => {
@@ -1122,13 +1188,9 @@ export class ForestWorld {
       return out;
     };
     const foliage = (m: THREE.MeshStandardMaterial) => this.naturalFoliage(m);
-    this.scatter('shrub_04', plants(lite ? 90 : 240, 1.2, 14, 0.5, 1.1), foliage, false);
-    this.scatter('shrub_02', plants(lite ? 50 : 140, 1.6, 15, 0.5, 1.2), foliage, false);
-    this.scatter('celandine_01', plants(lite ? 60 : 180, 0.8, 9, 0.25, 0.45), foliage, false);
     // Moss cushions hug the ground; a few fallen branches lie among them.
     this.scatter('moss_01', plants(lite ? 40 : 110, 1.0, 12, 0.6, 1.4), foliage, false);
     if (!lite) {
-      this.scatter('grass_medium_01', plants(420, 0.7, 12, 0.5, 1.0), foliage, false);
       this.scatter(
         'dry_branches_medium_01',
         plants(40, 1.4, 10, 0.9, 1.8),
@@ -1222,6 +1284,8 @@ export class ForestWorld {
       this.motes.rotation.y = elapsed * 0.01;
       this.motes.position.y = Math.sin(elapsed * 0.2) * 0.15;
     }
+
+    this.grassTime.value = elapsed;
 
     for (const [i, glow] of this.glows.entries()) {
       // Two out-of-step waves read as a flame rather than a pulse.
