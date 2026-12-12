@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- A little moonlit forest: night sky tile, moon, three round pines and a lantern glow. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a3a5c"/>
+      <stop offset="1" stop-color="#16202f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffd27a"/>
+      <stop offset="0.45" stop-color="#ffb04a" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#ffb04a" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="tile"><rect width="64" height="64" rx="16"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+  <rect width="64" height="64" fill="url(#sky)"/>
+  <circle cx="47" cy="15" r="6.5" fill="#f4ecd2"/>
+  <!-- ground -->
+  <path d="M0 50 Q32 43 64 50 V48 64 H0 Z" fill="#1f3a2a"/>
+  <!-- back pine -->
+  <path d="M41 20 C43 20 52 38 52 41 C52 43.5 30 43.5 30 41 C30 38 39 20 41 20 Z" fill="#3f7a4e"/>
+  <rect x="39.6" y="41" width="2.8" height="6" rx="1.2" fill="#5a3d2b"/>
+  <!-- big front pine -->
+  <path d="M22 13 C24.5 13 36 37 36 41 C36 44.5 8 44.5 8 41 C8 37 19.5 13 22 13 Z" fill="#5fae5f"/>
+  <path d="M22 13 C24.5 13 36 37 36 41 C36 42.3 31 43.2 25 43.5 C30 35 25 19 22 13 Z" fill="#4c9450"/>
+  <rect x="20.3" y="42" width="3.4" height="7" rx="1.4" fill="#6b4630"/>
+  <!-- lantern glow -->
+  <circle cx="45" cy="51" r="8" fill="url(#glow)"/>
+  <rect x="43.3" y="48.3" width="3.4" height="4.4" rx="1" fill="#ffe7a8"/>
+  <path d="M42 48.3 H48 L45 46 Z" fill="#2b2a2a"/>
+  <!-- sparkles / fireflies -->
+  <circle cx="10" cy="12" r="1.2" fill="#d6ff6b"/>
+  <circle cx="33" cy="9" r="1" fill="#f4ecd2"/>
+  </g>
+</svg>
