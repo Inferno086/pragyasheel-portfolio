@@ -1,0 +1,110 @@
+<app-page-intro
+  [glyph]="mark.glyph"
+  [gloss]="mark.gloss"
+  title="He is still deciding, and says so."
+  standfirst="The story rather than the record. What the resume flattens into dates, this page leaves as it actually happened."
+/>
+
+<section class="band band--flush-top">
+  <div class="shell story">
+    <div class="story__text">
+      @for (paragraph of profile().story; track $index) {
+        <p class="story__para">{{ paragraph }}</p>
+      }
+
+      <p class="story__para">
+        He is in {{ profile().location }}, {{ karate().yearsTraining }} years
+        into karate, two years into a business that started on a mat, and
+        somewhere in the middle of working out which of those is the main
+        thing.
+      </p>
+    </div>
+
+    <figure class="story__figure">
+      <div class="frame">
+        <img
+          [src]="profile().portraitImage"
+          [alt]="profile().portraitAlt"
+          width="1200"
+          height="1600"
+          loading="lazy"
+        />
+      </div>
+      <figcaption class="frame-caption">
+        The version of him that turns up when something matters.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+
+<section class="band band--paper-deep">
+  <div class="shell">
+    <app-section-mark glyph="心" gloss="in his own words" />
+
+    <div class="split">
+      <div class="split__lead">
+        <h2 class="t-2">Fourteen words, written on a whiteboard.</h2>
+        <p class="t-body whiteboard__note">
+          Someone asked him to describe himself and he filled a board. No edits
+          have been made to the list, including the ones that are not really
+          adjectives.
+        </p>
+      </div>
+
+      <div>
+        <ul class="traits">
+          @for (trait of profile().traits; track trait) {
+            <li class="traits__item">{{ trait }}</li>
+          }
+        </ul>
+
+        <figure class="whiteboard">
+          <div class="frame">
+            <img
+              src="img/pragyasheel-whiteboard.jpg"
+              alt="Pragyasheel standing beside a whiteboard on which he has handwritten a list describing himself: confident, public speaker, real, opinion, ethical, foodie, loyal, good listener, openness, carefree, independent, thoughtful, stoic, supportive."
+              width="1200"
+              height="1600"
+              loading="lazy"
+            />
+          </div>
+          <figcaption class="frame-caption">The board itself.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="band">
+  <div class="shell">
+    <app-section-mark [glyph]="personalMark.glyph" [gloss]="personalMark.gloss" />
+
+    <h2 class="t-1 measure-tight">Where to go next.</h2>
+
+    <div class="row row--3">
+      <a routerLink="/sports" class="card">
+        <h3 class="card__title">Karate</h3>
+        <p class="card__body">
+          The oldest thing in his life, and the one that explains most of the
+          rest.
+        </p>
+      </a>
+
+      <a routerLink="/business" class="card">
+        <h3 class="card__title">Ideas</h3>
+        <p class="card__body">
+          Including the one that started on a roadside and is still running.
+        </p>
+      </a>
+
+      <a routerLink="/psychology" class="card">
+        <h3 class="card__title">Notes</h3>
+        <p class="card__body">
+          What he thinks about when he is not doing either of those.
+        </p>
+      </a>
+    </div>
+  </div>
+</section>

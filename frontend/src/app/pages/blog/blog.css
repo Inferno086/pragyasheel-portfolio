@@ -1,181 +1,80 @@
-:host {
-  display: block;
-  min-height: 100vh;
-  background: #f5f2ec;
-  color: #111;
+.entries { display: grid; }
+
+.post {
+  padding-block: var(--s-8);
+  border-block-start: var(--rule);
 }
+.post:first-child { border-block-start: 0; padding-block-start: 0; }
 
+/* ---------- Head ---------- */
 
-/* ---------- Navigation ---------- */
-
-.navbar {
+.post__meta {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-  padding: 24px 60px;
-
-  border-bottom: 1px solid #ddd6cb;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-2);
 }
 
-.logo {
-  color: #111;
-  text-decoration: none;
-
-  font-size: 20px;
-  font-weight: bold;
-  letter-spacing: 3px;
-}
-
-.nav-links {
-  display: flex;
-  gap: 24px;
-}
-
-.nav-links a {
-  text-decoration: none;
-  color: #333;
-  font-size: 14px;
-}
-
-.nav-links a:hover {
-  color: #8b2e2e;
-}
-
-
-/* ---------- Header ---------- */
-
-.page-header {
-  padding: 100px 10% 70px;
-}
-
-.eyebrow {
-  color: #8b2e2e;
-  font-size: 12px;
-  font-weight: bold;
-  letter-spacing: 3px;
-}
-
-.page-header h1 {
-  font-size: clamp(60px, 8vw, 100px);
-  margin: 20px 0;
-}
-
-.page-header p:last-child {
-  max-width: 600px;
-  color: #666;
-  font-size: 18px;
-  line-height: 1.7;
-}
-
-
-/* ---------- Blog ---------- */
-
-.blog-section {
-  padding: 0 10% 100px;
-
-  display: flex;
-  flex-direction: column;
-  gap: 30px;
-}
-
-.blog-card {
-  display: grid;
-  grid-template-columns: 320px 1fr;
-
-  background: #faf8f4;
-
-  border: 1px solid #d8d1c7;
-}
-
-.blog-image {
-  min-height: 260px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background: #ddd6cb;
-
-  color: #777;
-  letter-spacing: 3px;
-}
-
-.blog-content {
-  padding: 40px;
-}
-
-.blog-date {
-  color: #8b2e2e;
-  font-size: 12px;
-  font-weight: bold;
-  letter-spacing: 2px;
-}
-
-.blog-content h2 {
-  font-size: 32px;
-  margin: 20px 0 12px;
-}
-
-.blog-content p {
-  color: #666;
-  line-height: 1.7;
-}
-
-.read-more {
+/* A short rule between metadata items, instead of the middle dot that shows
+   up on every generated page. */
+.post__dash {
   display: inline-block;
-  margin-top: 20px;
-
-  color: #111;
-  text-decoration: none;
-  font-weight: bold;
+  width: 1.25rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.45;
+  margin-inline: var(--s-2);
+  translate: 0 -0.3em;
 }
 
-.read-more:hover {
-  color: #8b2e2e;
+.post__title {
+  max-width: 20ch;
+  margin-block-start: var(--s-4);
 }
 
+/* ---------- Body ----------
+   The lead entry gets the photograph in a wide column with the text beside it;
+   subsequent entries are a single reading column. */
 
-/* ---------- Quote ---------- */
+.post__figure { margin: var(--s-7) 0 0; }
 
-.quote-section {
-  padding: 100px 10%;
+.post__body { margin-block-start: var(--s-6); }
 
-  background: #111;
-  color: white;
-
-  text-align: center;
-
-  font-size: 36px;
+.post__para {
+  max-width: var(--measure);
+  margin-block-end: var(--s-5);
+  color: var(--sumi-soft);
 }
 
+/* Opening line of each entry, set larger to start the piece. */
+.post__para:first-child {
+  font-size: var(--t-lead);
+  color: var(--sumi);
+}
 
-/* ---------- Mobile ---------- */
+.post__tags { margin-block-start: var(--s-6); }
 
-@media (max-width: 800px) {
+.empty {
+  padding-block: var(--s-9);
+  color: var(--sumi-soft);
+}
 
-  .navbar {
-    padding: 20px;
+/* The featured entry runs image and text side by side on wide screens. */
+@media (min-width: 981px) {
+  .post--lead {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(var(--s-6), 4vw, var(--s-8));
+    align-items: start;
   }
 
-  .nav-links {
-    display: none;
+  .post--lead .post__head { grid-column: 1 / -1; }
+
+  .post--lead .post__figure {
+    margin-block-start: var(--s-6);
+    position: sticky;
+    top: 6rem;
   }
 
-  .page-header {
-    padding: 70px 25px 50px;
-  }
-
-  .blog-section {
-    padding: 0 25px 70px;
-  }
-
-  .blog-card {
-    grid-template-columns: 1fr;
-  }
-
-  .blog-content {
-    padding: 30px;
-  }
-
+  .post--lead .post__body { margin-block-start: var(--s-6); }
 }

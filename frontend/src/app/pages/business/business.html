@@ -1,0 +1,99 @@
+<app-page-intro
+  [glyph]="mark.glyph"
+  [gloss]="mark.gloss"
+  title="Ideas, argued rather than described."
+  standfirst="Problem first, risks stated plainly, vision last. One of these is already making money, which is the only reason the other two are worth reading."
+/>
+
+<section class="band band--flush-top">
+  <div class="shell pitch">
+    <!--
+      A tab list: the arrow keys move between tabs and Enter is not required,
+      which is what `role="tablist"` promises. Kept as buttons so the browser
+      handles focus and activation for us.
+    -->
+    <div class="picker" role="tablist" aria-label="Business ideas">
+      @for (idea of ideas(); track idea.id; let i = $index) {
+        <button
+          type="button"
+          role="tab"
+          class="picker__btn"
+          [class.is-on]="selectedIndex() === i"
+          [attr.aria-selected]="selectedIndex() === i"
+          [attr.tabindex]="selectedIndex() === i ? 0 : -1"
+          [attr.id]="'tab-' + idea.slug"
+          [attr.aria-controls]="'panel-' + idea.slug"
+          (click)="select(i)"
+        >
+          <span class="picker__stage" [class.picker__stage--running]="idea.stage === 'Running'">
+            {{ idea.stage }}
+          </span>
+          <span class="picker__title">{{ idea.title }}</span>
+        </button>
+      }
+    </div>
+
+    @if (selected(); as idea) {
+      <article
+        class="deck"
+        role="tabpanel"
+        [attr.id]="'panel-' + idea.slug"
+        [attr.aria-labelledby]="'tab-' + idea.slug"
+        tabindex="0"
+      >
+        <header class="deck__head">
+          <h2 class="t-1 deck__title">{{ idea.title }}</h2>
+          <p class="t-lead deck__summary">{{ idea.summary }}</p>
+        </header>
+
+        @if (idea.coverImage) {
+          <figure class="deck__figure">
+            <div class="frame">
+              <img
+                [src]="idea.coverImage"
+                [alt]="idea.coverAlt ?? ''"
+                width="1200"
+                height="900"
+                loading="lazy"
+              />
+            </div>
+            <figcaption class="frame-caption">
+              Night one. Forty bottles, nothing sold.
+            </figcaption>
+          </figure>
+        }
+
+        @if (idea.figures.length) {
+          <dl class="figures">
+            @for (figure of idea.figures; track figure.label) {
+              <div class="figures__item">
+                <dt class="t-meta">{{ figure.label }}</dt>
+                <dd class="figures__value t-figure">{{ figure.value }}</dd>
+              </div>
+            }
+          </dl>
+        }
+
+        <ol class="steps">
+          @for (step of steps(); track step.label) {
+            <li class="step">
+              <h3 class="step__label">{{ step.label }}</h3>
+              <p class="step__value">{{ step.value }}</p>
+            </li>
+          }
+        </ol>
+
+        <!-- Risks are given their own block on purpose. A pitch that lists no
+             risks is not a pitch. -->
+        <section class="risks">
+          <h3 class="risks__title t-3">What would sink it</h3>
+          <ul class="risks__list">
+            @for (risk of idea.risks; track risk) {
+              <li class="risks__item">{{ risk }}</li>
+            }
+          </ul>
+        </section>
+      </article>
+    }
+  </div>
+</section>

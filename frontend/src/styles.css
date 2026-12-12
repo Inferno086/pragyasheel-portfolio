@@ -1,1 +1,723 @@
-/* You can add global styles to this file, and also import other style files */
+/* =========================================================================
+   PRAGYASHEEL - GLOBAL DESIGN SYSTEM
+   =========================================================================
+   Everything visual starts here. Pages and components consume these tokens
+   rather than inventing their own colours, sizes or spacing (SRS 49).
+
+   The visual language is a Japanese Buddhist monastery, taken from what is
+   actually in one rather than from a colour wheel: light filtered through
+   shoji rather than direct sun, woven tatami underfoot, moss in the garden
+   outside, dark cedar beams overhead, and one glint of altar gold in a hall
+   that is otherwise unlit.
+
+   Two accents, and which one appears is decided by the light:
+     - in daylight bands, the accent is MOSS - the garden, growing things
+     - in dark bands, the accent becomes GOLD - the altar, seen in shadow
+   Both live in --accent, so a component never has to ask which band it is in.
+   ========================================================================= */
+
+
+/* -------------------------------------------------------------------------
+   1. TOKENS
+   ------------------------------------------------------------------------- */
+
+:root {
+  /* --- Colour -------------------------------------------------------------
+     Named after the materials they imitate, so the intent survives edits.
+     Every one of these is a surface you could put a hand on.               */
+
+  --washi:        #eae7da;   /* the hall - light through paper, not sunlight */
+  --washi-deep:   #ded6be;   /* tatami - woven straw, insets and mattes      */
+  --washi-edge:   #c9c2ae;   /* raked gravel - hairline rules                */
+  --shoji:        #f3f0e7;   /* backlit paper - the lightest thing there is  */
+
+  --sumi:         #22251f;   /* ink. Green-black, the colour of a wet stone  */
+  --sumi-soft:    #52544a;   /* secondary text                               */
+  /* Dark enough to clear 4.5:1 against the tatami bands, which are the
+     lightest ground metadata ever sits on. */
+  --sumi-faint:   #585a4e;   /* captions, metadata                           */
+
+  /* The two accents. --accent is the one components use; the band decides. */
+  --moss:         #495c3b;   /* the garden. Links, active state, the seal    */
+  --kin:          #9c7c33;   /* altar gold. Large glyphs and figures only    */
+  --kin-lit:      #c4a055;   /* the same gold, as it reads against the dark  */
+  --accent:       var(--moss);
+
+  /* The shoji lattice. Barely there on purpose - see .band--paper-deep. */
+  --lattice:      rgba(34, 37, 31, 0.055);
+  --lattice-lit:  rgba(228, 226, 214, 0.045);
+
+  --kuro:         #171a16;   /* the hall with the lamps out                  */
+  --kuro-soft:    #23261f;
+  --on-kuro:      #e4e2d6;   /* text on dark                                 */
+  --on-kuro-soft: #9ba08e;
+
+  /* --- The belt progression ----------------------------------------------
+     Karate rank, desaturated so it reads as a refined detail on paper
+     rather than a set of primary colours. Drives the spine (SRS 18).       */
+
+  --belt-1: #ddd8c6;  /* white   */
+  --belt-2: #c7ab5c;  /* yellow  */
+  --belt-3: #b87c44;  /* orange  */
+  --belt-4: #5f7a4e;  /* green   */
+  --belt-5: #46647c;  /* blue    */
+  --belt-6: #6f5138;  /* brown   */
+  --belt-7: #22251f;  /* black   */
+
+  /* --- Type ---------------------------------------------------------------
+     Two families doing clearly different jobs, plus a CJK face loaded as a
+     small subset purely for the section marks.                             */
+
+  --font-display: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-sans:    "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* System CJK faces are listed after the web font so the section marks still
+     render if the Google Fonts request is blocked or fails. */
+  --font-jp:
+    "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", "MS Mincho",
+    var(--font-display);
+
+  /* Fluid modular scale, tightening toward body size. */
+  --t-hero:  clamp(2.75rem, 1.6rem + 5.4vw, 6.25rem);
+  --t-1:     clamp(2rem,    1.4rem + 2.8vw, 3.5rem);
+  --t-2:     clamp(1.5rem,  1.2rem + 1.4vw, 2.25rem);
+  --t-3:     clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --t-lead:  clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  --t-body:  1.0625rem;
+  --t-small: 0.9375rem;
+  --t-micro: 0.8125rem;
+
+  --lh-tight: 1.04;
+  --lh-snug:  1.24;
+  --lh-body:  1.72;   /* serif body wants air */
+
+  --measure:       64ch;
+  --measure-tight: 46ch;
+
+  /* --- Space --------------------------------------------------------------
+     A 4px-rooted scale. Section rhythm lives in --s-band.                  */
+
+  --s-1:  0.25rem;
+  --s-2:  0.5rem;
+  --s-3:  0.75rem;
+  --s-4:  1rem;
+  --s-5:  1.5rem;
+  --s-6:  2rem;
+  --s-7:  3rem;
+  --s-8:  4rem;
+  --s-9:  6rem;
+  --s-10: 8rem;
+
+  --s-band: clamp(4.5rem, 9vw, 8.5rem);    /* vertical padding of a section */
+  --page-x: clamp(1.25rem, 5.5vw, 6.5rem); /* horizontal page gutter        */
+  --shell-max: 1420px;
+
+  --spine-w: 2px;
+
+  /* --- Line & motion ----------------------------------------------------- */
+
+  --rule:     1px solid var(--washi-edge);
+  --radius:   0;               /* deliberate: Japanese print has no rounding */
+
+  --ease:     cubic-bezier(0.2, 0.6, 0.2, 1);
+  --dur-fast: 160ms;
+  --dur:      320ms;
+  --dur-slow: 720ms;
+}
+
+
+/* -------------------------------------------------------------------------
+   2. RESET
+   ------------------------------------------------------------------------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--washi);
+  color: var(--sumi);
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  font-weight: 400;    /* Newsreader carries weight through size, not bold */
+  line-height: var(--lh-snug);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+p { margin: 0; }
+
+img, picture, svg, video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a { color: inherit; }
+
+button, input, textarea, select { font: inherit; color: inherit; }
+
+ul, ol { margin: 0; padding: 0; list-style: none; }
+
+
+/* -------------------------------------------------------------------------
+   3. ACCESSIBILITY BASELINE (SRS 36 - first-class, not an afterthought)
+   ------------------------------------------------------------------------- */
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  top: var(--s-3);
+  left: var(--s-3);
+  z-index: 200;
+  padding: var(--s-3) var(--s-5);
+  background: var(--sumi);
+  color: var(--washi);
+  font-family: var(--font-sans);
+  font-size: var(--t-small);
+  text-decoration: none;
+  transform: translateY(-250%);
+}
+.skip-link:focus { transform: translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* -------------------------------------------------------------------------
+   4. LAYOUT PRIMITIVES
+   ------------------------------------------------------------------------- */
+
+/* The horizontal container every band's content sits inside. */
+.shell {
+  width: 100%;
+  max-width: var(--shell-max);
+  margin-inline: auto;
+  padding-inline: var(--page-x);
+}
+
+/* A full-width horizontal section. Vertical rhythm lives here and nowhere
+   else, which stops page CSS from fighting over margins. */
+.band { padding-block: var(--s-band); }
+.band--tight     { padding-block: clamp(3rem, 6vw, 5rem); }
+.band--flush-top { padding-block-start: 0; }
+
+/* A dark chapter. Inverts every colour role rather than patching each rule,
+   so anything nested inside adapts without extra selectors. */
+.band--ink {
+  background: var(--kuro);
+  color: var(--on-kuro);
+  --sumi: var(--on-kuro);
+  --sumi-soft: var(--on-kuro-soft);
+  --sumi-faint: var(--on-kuro-soft);
+  --washi: var(--kuro);
+  --washi-deep: var(--kuro-soft);
+  --washi-edge: rgba(228, 226, 214, 0.16);
+
+  /* In the dark the garden is not visible and the altar is. Moss would also
+     be illegible against this ground; gold is what a lamp actually finds. */
+  --accent: var(--kin-lit);
+}
+.band--ink :focus-visible { outline-color: var(--on-kuro); }
+
+/* Tatami bands. These carry the one texture on the site: the shadow of a
+   shoji screen falling across the floor.
+
+   It is a two-axis lattice, masked so it fades away diagonally - light comes
+   in at the top-left corner and runs out before it crosses the room. The
+   contrast is deliberately at the edge of perception; if you can see it as a
+   grid rather than feel it as light, it is too strong. */
+.band--paper-deep {
+  position: relative;
+  isolation: isolate;
+  background: var(--washi-deep);
+}
+
+.band--paper-deep::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background-image:
+    repeating-linear-gradient(to right,  var(--lattice) 0 1px, transparent 1px 104px),
+    repeating-linear-gradient(to bottom, var(--lattice) 0 1px, transparent 1px 104px);
+
+  -webkit-mask-image: linear-gradient(158deg, #000 0%, transparent 58%);
+  mask-image: linear-gradient(158deg, #000 0%, transparent 58%);
+}
+
+/* The same light, reaching into the dark halls - fainter, because there is
+   less of it to reach with. */
+.band--ink {
+  position: relative;
+  isolation: isolate;
+}
+
+.band--ink::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background-image:
+    repeating-linear-gradient(to right,  var(--lattice-lit) 0 1px, transparent 1px 104px),
+    repeating-linear-gradient(to bottom, var(--lattice-lit) 0 1px, transparent 1px 104px);
+
+  -webkit-mask-image: linear-gradient(158deg, #000 0%, transparent 42%);
+  mask-image: linear-gradient(158deg, #000 0%, transparent 42%);
+}
+
+/* Asymmetric editorial grid. Content sits left of centre with a deliberately
+   wide right margin - the negative space (ma) is the composition. */
+.grid-editorial {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--s-6);
+}
+
+.measure       { max-width: var(--measure); }
+.measure-tight { max-width: var(--measure-tight); }
+
+/* Equal-width rows. Used on most pages, so they live here rather than being
+   redefined in each page's stylesheet. */
+.row {
+  display: grid;
+  gap: var(--s-6);
+  margin-block-start: var(--s-7);
+}
+.row--2 { grid-template-columns: repeat(2, 1fr); }
+.row--3 { grid-template-columns: repeat(3, 1fr); }
+
+@media (max-width: 900px) {
+  .row--3 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 620px) {
+  .row--2,
+  .row--3 { grid-template-columns: 1fr; }
+}
+
+/* A heading column beside a wider content column. The asymmetry is the
+   composition: the left column deliberately stops short. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(var(--s-6), 5vw, var(--s-9));
+  align-items: start;
+}
+.split__lead { max-width: 34ch; }
+
+@media (max-width: 900px) {
+  .split { grid-template-columns: 1fr; }
+  .split__lead { max-width: var(--measure-tight); }
+}
+
+/* The link that closes a homepage section and opens the full page. */
+.section__more { margin-block-start: var(--s-7); }
+
+
+/* -------------------------------------------------------------------------
+   5. TYPE ROLES
+   ------------------------------------------------------------------------- */
+
+.t-hero {
+  font-size: var(--t-hero);
+  line-height: var(--lh-tight);
+  letter-spacing: -0.03em;
+}
+
+.t-1 { font-size: var(--t-1); letter-spacing: -0.022em; }
+.t-2 { font-size: var(--t-2); }
+.t-3 { font-size: var(--t-3); }
+
+.t-lead {
+  font-size: var(--t-lead);
+  line-height: 1.62;
+  color: var(--sumi-soft);
+}
+
+.t-body { font-size: var(--t-body); color: var(--sumi-soft); }
+
+/* Metadata and structural labels. Sans, sentence case - not the tracked-out
+   all-caps eyebrow this site deliberately avoids. */
+.t-meta {
+  font-family: var(--font-sans);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--sumi-faint);
+}
+
+.t-figure {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.t-italic { font-style: italic; }
+
+
+/* -------------------------------------------------------------------------
+   6. THE SECTION MARK
+   -------------------------------------------------------------------------
+   A single kanji plus a plain-language gloss. This is the site's structural
+   device: it names a section the way a chapter heading does, and it is the
+   only place Japanese type appears. Replaces the generic eyebrow label.
+   ------------------------------------------------------------------------- */
+
+.mark {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  margin-block-end: var(--s-5);
+}
+
+.mark__glyph {
+  font-family: var(--font-jp);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--accent);
+  translate: 0 0.06em;
+}
+
+.mark__name {
+  font-family: var(--font-sans);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  color: var(--sumi-faint);
+}
+
+.mark__rule {
+  flex: 1;
+  height: 1px;
+  background: var(--washi-edge);
+  translate: 0 -0.35em;
+}
+
+
+/* -------------------------------------------------------------------------
+   7. LINKS & BUTTONS
+   ------------------------------------------------------------------------- */
+
+/* The site's standard link: a rule that thickens on hover. Chosen instead of
+   appending an arrow glyph to link text. */
+.rule-link {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: var(--t-small);
+  font-weight: 500;
+  text-decoration: none;
+  padding-block-end: var(--s-2);
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 1px;
+  transition: background-size var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.rule-link:hover,
+.rule-link:focus-visible {
+  color: var(--accent);
+  background-size: 100% 2px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--s-4) var(--s-6);
+  border: 1px solid var(--sumi);
+  border-radius: var(--radius);
+  font-family: var(--font-sans);
+  font-size: var(--t-small);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur) var(--ease),
+              color var(--dur) var(--ease),
+              border-color var(--dur) var(--ease);
+}
+
+.btn--solid { background: var(--sumi); color: var(--washi); }
+.btn--solid:hover,
+.btn--solid:focus-visible {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.btn--ghost { background: transparent; color: var(--sumi); }
+.btn--ghost:hover,
+.btn--ghost:focus-visible { background: var(--sumi); color: var(--washi); }
+
+.btn-row { display: flex; flex-wrap: wrap; gap: var(--s-4); }
+
+
+/* -------------------------------------------------------------------------
+   8. IMAGE FRAME
+   -------------------------------------------------------------------------
+   Photographs are matted like prints: a paper border and a hairline, with
+   any caption set outside the frame.
+   ------------------------------------------------------------------------- */
+
+.frame {
+  position: relative;
+  background: var(--washi-deep);
+  border: var(--rule);
+  overflow: hidden;
+}
+.frame > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Phone snapshots; a slight desaturation settles them into the paper
+     palette instead of fighting it. */
+  filter: saturate(0.86) contrast(1.03);
+}
+
+.frame-caption {
+  margin-block-start: var(--s-3);
+  font-family: var(--font-sans);
+  font-size: var(--t-micro);
+  color: var(--sumi-faint);
+  max-width: 34ch;
+}
+
+
+/* -------------------------------------------------------------------------
+   9. THE SEAL
+   -------------------------------------------------------------------------
+   A hanko-style stamp. Appears at most once per page, on the thing that
+   matters most. This is the site's signature mark.
+   ------------------------------------------------------------------------- */
+
+.seal {
+  display: inline-grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  background: var(--moss);
+  color: var(--shoji);
+  font-family: var(--font-jp);
+  font-size: 1.05rem;
+  line-height: 1.05;
+  text-align: center;
+  user-select: none;
+}
+
+/* The one seal on the homepage is pressed on arrival and then breathes.
+   It is the only thing on the site that keeps moving after the page has
+   settled, which is the point: everything else is still, and it is not. */
+.seal--live {
+  animation:
+    stamp 700ms var(--ease) 900ms backwards,
+    breathe 8s ease-in-out 1.7s infinite;
+}
+
+
+/* -------------------------------------------------------------------------
+   10. CARDS
+   -------------------------------------------------------------------------
+   Deliberately not a uniform card kit. Cards are separated by rules and
+   size, not by shadows and rounded corners.
+   ------------------------------------------------------------------------- */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  border-block-start: 1px solid var(--sumi);
+  padding-block-start: var(--s-5);
+  text-decoration: none;
+  transition: border-color var(--dur) var(--ease);
+}
+.card:hover { border-block-start-color: var(--accent); }
+
+.card__title {
+  font-size: var(--t-3);
+  margin-block: var(--s-2) var(--s-3);
+  transition: color var(--dur) var(--ease);
+}
+.card:hover .card__title { color: var(--accent); }
+
+.card__body {
+  font-size: var(--t-small);
+  color: var(--sumi-soft);
+  line-height: 1.66;
+}
+
+
+/* -------------------------------------------------------------------------
+   11. TAGS
+   ------------------------------------------------------------------------- */
+
+.tag-row { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+
+.tag {
+  padding: var(--s-1) var(--s-3);
+  border: var(--rule);
+  font-family: var(--font-sans);
+  font-size: var(--t-micro);
+  color: var(--sumi-soft);
+}
+
+
+/* -------------------------------------------------------------------------
+   12. MOTION
+   -------------------------------------------------------------------------
+   The site moves the way a quiet building does: slowly, and only when
+   something has actually happened. Nothing here loops except one breath.
+
+   Every effect degrades to "just show the content" under reduced motion,
+   which is handled once at the bottom of this section rather than being
+   re-checked in each rule.
+   ------------------------------------------------------------------------- */
+
+/* --- Entrance ------------------------------------------------------------
+   Applied by the appReveal directive when an element first scrolls in.    */
+
+.reveal {
+  opacity: 0;
+  translate: 0 14px;
+  transition:
+    opacity var(--dur-slow) var(--ease),
+    translate var(--dur-slow) var(--ease);
+  /* Set by appReveal on items in a list so they arrive in sequence rather
+     than all at once. */
+  transition-delay: calc(var(--reveal-step, 0) * 70ms);
+}
+.reveal.is-visible { opacity: 1; translate: 0 0; }
+
+/* --- Ink drawing across paper --------------------------------------------
+   A rule that draws itself from the left, the way a brush stroke lands.
+   Used on the section marks.                                              */
+
+.draw {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 900ms var(--ease);
+  transition-delay: 120ms;
+}
+.is-visible .draw,
+.draw.is-visible { transform: scaleX(1); }
+
+/* --- The seal being pressed ----------------------------------------------
+   Comes down slightly too large and settles, which is what a stamp does.  */
+
+@keyframes stamp {
+  0%   { opacity: 0; transform: scale(1.6) rotate(-12deg); }
+  60%  { opacity: 1; transform: scale(0.97) rotate(-3deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-4deg); }
+}
+
+/* --- One breath ----------------------------------------------------------
+   The only looping animation on the site. Eight seconds in and out, which
+   is roughly a slow breath, and small enough that it registers as presence
+   rather than as movement.                                                */
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.9; }
+  50%      { opacity: 1; }
+}
+
+/* --- Rising text ---------------------------------------------------------
+   For the hero, where lines arrive one after another on first load.       */
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(0.5em); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Clips each line to its own box so the text rises out of nothing rather
+   than sliding over whatever is above it. */
+.rise {
+  animation: rise 900ms var(--ease) backwards;
+  animation-delay: calc(var(--rise-step, 0) * 110ms);
+}
+
+/* --- Ink absorbing into paper --------------------------------------------
+   Card hover: a wash rises from the bottom edge instead of the card
+   lifting on a shadow.                                                    */
+
+.card {
+  position: relative;
+  isolation: isolate;
+}
+.card::after {
+  content: '';
+  position: absolute;
+  inset: -0.75rem -1rem;
+  z-index: -1;
+  background: var(--washi-deep);
+  opacity: 0;
+  transform: scaleY(0.9);
+  transform-origin: bottom;
+  transition:
+    opacity var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+.card:hover::after,
+.card:focus-within::after {
+  opacity: 0.85;
+  transform: scaleY(1);
+}
+
+/* --- Route changes -------------------------------------------------------
+   Angular drives these through the browser's View Transitions API. A plain
+   cross-fade: the navigation is the event, not the animation.             */
+
+::view-transition-old(root) {
+  animation: vt-out 220ms var(--ease) both;
+}
+::view-transition-new(root) {
+  animation: vt-in 380ms var(--ease) both;
+}
+
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in  { from { opacity: 0; transform: translateY(8px); } }
+
+/* --- The single opt-out --------------------------------------------------
+   Belt-and-braces: the global rule near the top of this file already
+   collapses durations, and this removes the starting offsets so nothing is
+   left invisible or displaced.                                            */
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; translate: none; }
+  .draw   { transform: none; }
+  .rise   { animation: none; }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none; }
+}

@@ -1,0 +1,70 @@
+<header class="bar">
+  <div class="bar__inner shell">
+    <a routerLink="/" class="wordmark" (click)="closeIndex()">
+      Pragyasheel
+    </a>
+
+    <nav class="links" aria-label="Main">
+      @for (section of primaryNav; track section.route) {
+        <a
+          [routerLink]="section.route"
+          routerLinkActive="is-active"
+          class="links__item"
+        >
+          {{ section.navLabel }}
+        </a>
+      }
+    </nav>
+
+    <div class="bar__actions">
+      <a routerLink="/resume" class="resume-link">Resume</a>
+
+      <button
+        type="button"
+        class="index-toggle"
+        [attr.aria-expanded]="indexOpen()"
+        aria-controls="site-index"
+        (click)="toggleIndex()"
+      >
+        <span class="index-toggle__label">{{ indexOpen() ? 'Close' : 'Index' }}</span>
+        <span class="index-toggle__glyph" [class.is-open]="indexOpen()" aria-hidden="true">
+          <i></i><i></i>
+        </span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!--
+  The full site map. Rendered only while open so the links inside are not
+  reachable by keyboard when it is closed.
+-->
+@if (indexOpen()) {
+  <div
+    class="index"
+    id="site-index"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Site index"
+  >
+    <div class="index__inner shell">
+      <p class="index__caption">Nine ways in. Read them in any order.</p>
+
+      <ul class="index__list">
+        @for (section of allSections; track section.route; let i = $index) {
+          <li class="index__row" [style.--row]="i">
+            <a [routerLink]="section.route" class="entry" (click)="closeIndex()">
+              <span class="entry__glyph" aria-hidden="true">{{ section.glyph }}</span>
+
+              <span class="entry__text">
+                <span class="entry__name">{{ section.navLabel }}</span>
+                <span class="entry__gloss">{{ section.gloss }}</span>
+                <span class="entry__summary">{{ section.summary }}</span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+}

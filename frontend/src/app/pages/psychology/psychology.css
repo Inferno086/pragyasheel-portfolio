@@ -1,0 +1,101 @@
+.notes {
+  display: grid;
+  counter-reset: note;
+}
+
+.note {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  gap: var(--s-5);
+  padding-block: var(--s-8);
+  border-block-start: var(--rule);
+  counter-increment: note;
+}
+.note:first-child { border-block-start: 0; padding-block-start: 0; }
+
+/* Numbering is genuine here: the notes are a numbered set he keeps adding to,
+   not a decorated list. */
+.note__index {
+  font-family: var(--font-sans);
+  font-size: var(--t-micro);
+  font-weight: 600;
+  color: var(--washi-edge);
+  padding-block-start: 0.4rem;
+}
+.note__index::before { content: counter(note, decimal-leading-zero); }
+
+.note__question { max-width: 30ch; }
+
+/* How settled the note is, shown as a small ranked indicator. */
+.note__confidence {
+  display: inline-block;
+  margin-block-start: var(--s-4);
+  padding: var(--s-1) var(--s-3);
+  border: 1px solid var(--washi-edge);
+  font-family: var(--font-sans);
+  font-size: var(--t-micro);
+  color: var(--sumi-faint);
+}
+.note__confidence[data-confidence='Fairly sure'] {
+  border-color: var(--sumi-faint);
+  color: var(--sumi);
+}
+
+/* ---------- The reasoning stack ----------
+   Label and value are laid out as two columns so the shape of the argument is
+   readable before any of the text is. */
+
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 8fr);
+  gap: var(--s-4) var(--s-6);
+  margin-block-start: var(--s-6);
+}
+
+.stack__label {
+  font-family: var(--font-sans);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  color: var(--sumi-faint);
+  padding-block-start: var(--s-4);
+  border-block-start: 1px solid var(--washi-edge);
+}
+
+.stack__value {
+  margin: 0;
+  padding-block-start: var(--s-4);
+  border-block-start: 1px solid var(--washi-edge);
+  max-width: 60ch;
+  font-size: var(--t-small);
+  line-height: 1.7;
+  color: var(--sumi-soft);
+}
+
+/* The weakest point gets the seal and a heavier rule - the one thing on the
+   page given emphasis. */
+.stack__label--open {
+  color: var(--accent);
+  border-block-start-color: var(--accent);
+}
+.stack__value--open {
+  border-block-start-color: var(--accent);
+  color: var(--sumi);
+}
+
+.examples { display: grid; gap: var(--s-3); }
+
+.examples__item {
+  padding-inline-start: var(--s-4);
+  border-inline-start: 1px solid var(--washi-edge);
+}
+
+.note__refs { margin-block-start: var(--s-5); font-style: italic; }
+
+@media (max-width: 760px) {
+  .note { grid-template-columns: 2.5rem minmax(0, 1fr); gap: var(--s-4); }
+  .stack { grid-template-columns: 1fr; gap: var(--s-2); }
+
+  /* One column: the label keeps its rule, the value drops its own so the two
+     read as a single block. */
+  .stack__value { border-block-start: 0; padding-block-start: var(--s-2); }
+}

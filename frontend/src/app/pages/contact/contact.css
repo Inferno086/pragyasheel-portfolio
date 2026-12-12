@@ -1,0 +1,123 @@
+.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: clamp(var(--s-6), 6vw, var(--s-10));
+  align-items: start;
+}
+
+/* ---------- Direct details ---------- */
+
+.direct__title { margin-block-end: var(--s-4); }
+.direct__title--spaced { margin-block-start: var(--s-8); }
+
+.elsewhere { display: grid; gap: var(--s-4); }
+
+.elsewhere__item {
+  display: grid;
+  gap: var(--s-1);
+  padding-block-end: var(--s-4);
+  border-block-end: var(--rule);
+}
+
+.elsewhere__link {
+  font-family: var(--font-sans);
+  font-size: var(--t-small);
+  font-weight: 500;
+  text-decoration: none;
+}
+.elsewhere__link:hover { color: var(--accent); }
+
+.elsewhere__detail {
+  font-size: var(--t-micro);
+  color: var(--sumi-faint);
+}
+
+.direct__note {
+  margin-block-start: var(--s-6);
+  font-size: var(--t-small);
+  color: var(--sumi-soft);
+  max-width: 30ch;
+}
+
+/* ---------- Form ---------- */
+
+.form__intro {
+  max-width: 44ch;
+  margin-block-end: var(--s-7);
+  font-size: var(--t-small);
+  color: var(--sumi-soft);
+}
+
+.field { margin-block-end: var(--s-6); }
+
+.field__label {
+  display: block;
+  margin-block-end: var(--s-2);
+  font-family: var(--font-sans);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  color: var(--sumi-faint);
+}
+
+/* Underline-only inputs: the field is a ruled line to write on, which suits
+   a site built out of rules rather than boxes. */
+.field__input {
+  width: 100%;
+  padding: var(--s-3) 0;
+  background: transparent;
+  border: 0;
+  border-block-end: 1px solid var(--sumi-faint);
+  border-radius: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-body);
+  color: var(--sumi);
+  transition: border-color var(--dur) var(--ease);
+}
+.field__input:focus {
+  outline: none;
+  border-block-end-color: var(--accent);
+  border-block-end-width: 2px;
+}
+
+/* The underline alone is not enough of a focus cue for keyboard users, so the
+   standard ring is restored when focus arrives from the keyboard. */
+.field__input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.field__input--area {
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.field__input[aria-invalid='true'] { border-block-end-color: var(--accent); }
+
+.field__error {
+  margin-block-start: var(--s-2);
+  font-family: var(--font-sans);
+  font-size: var(--t-micro);
+  color: var(--accent);
+}
+
+.form__submit { margin-block-start: var(--s-3); }
+
+/* ---------- Hand-off confirmation ---------- */
+
+.handed {
+  padding: var(--s-6);
+  background: var(--washi-deep);
+  border-inline-start: 2px solid var(--accent);
+}
+
+.handed__body {
+  max-width: 48ch;
+  margin-block-start: var(--s-4);
+  font-size: var(--t-small);
+  color: var(--sumi-soft);
+}
+
+@media (max-width: 860px) {
+  .contact { grid-template-columns: 1fr; }
+  .contact__direct { order: 1; }
+}

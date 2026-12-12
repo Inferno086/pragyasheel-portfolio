@@ -1,0 +1,44 @@
+<footer class="foot band--ink">
+  <div class="shell foot__inner">
+    <div class="foot__lead">
+      <p class="foot__mark">Pragyasheel</p>
+      <p class="foot__line">
+        Written down so it stops rattling around. Most of this is still being
+        decided.
+      </p>
+      <a class="rule-link" [href]="'mailto:' + profile.email">{{ profile.email }}</a>
+    </div>
+
+    <nav class="foot__nav" aria-label="All sections">
+      <h2 class="foot__heading">Sections</h2>
+      <ul class="foot__list">
+        @for (section of sections; track section.route) {
+          <li>
+            <a [routerLink]="section.route" class="foot__link">
+              <span class="foot__glyph" aria-hidden="true">{{ section.glyph }}</span>
+              {{ section.navLabel }}
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <div class="foot__social">
+      <h2 class="foot__heading">Elsewhere</h2>
+      <ul class="foot__list">
+        @for (social of profile.socials; track social.id) {
+          <li>
+            <a [href]="social.url" class="foot__link" rel="me noopener">
+              {{ social.label }}
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="shell foot__base">
+    <p>&copy; {{ year }} {{ profile.name }}</p>
+    <p>Built by hand, and rebuilt fairly often.</p>
+  </div>
+</footer>

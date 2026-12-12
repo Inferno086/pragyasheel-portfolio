@@ -1,0 +1,10 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+/* The skip link targets this, so it must be focusable, but it should never
+   show a focus ring from a mouse click. */
+main:focus {
+  outline: none;
+}

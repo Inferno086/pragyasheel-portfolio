@@ -1,0 +1,152 @@
+.pitch {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: clamp(var(--s-6), 5vw, var(--s-9));
+  align-items: start;
+}
+
+/* ---------- The picker ---------- */
+
+.picker {
+  display: grid;
+  position: sticky;
+  top: 6rem;
+}
+
+.picker__btn {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-5) var(--s-4) var(--s-5) 0;
+  text-align: start;
+  background: none;
+  border: 0;
+  border-block-start: 1px solid var(--washi-edge);
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease);
+}
+
+/* The selected idea is marked by a heavy ink rule, not a filled box. */
+.picker__btn.is-on { border-block-start-color: var(--sumi); }
+
+.picker__stage {
+  font-family: var(--font-sans);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  color: var(--sumi-faint);
+}
+.picker__stage--running { color: var(--accent); }
+
+.picker__title {
+  font-family: var(--font-display);
+  font-size: var(--t-3);
+  line-height: 1.25;
+  color: var(--sumi-soft);
+  transition: color var(--dur) var(--ease);
+}
+.picker__btn:hover .picker__title { color: var(--sumi); }
+.picker__btn.is-on .picker__title { color: var(--sumi); }
+
+/* ---------- The deck ---------- */
+
+.deck:focus { outline: none; }
+
+.deck__title { max-width: 18ch; }
+.deck__summary { max-width: 52ch; margin-block-start: var(--s-5); }
+
+.deck__figure { margin: var(--s-7) 0 0; max-width: 34rem; }
+
+/* ---------- Figures ----------
+   The numbers he is willing to put on the board. Set in the sans face and
+   tabular figures so they read as data, not prose. */
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--s-5);
+  margin-block-start: var(--s-8);
+  padding-block: var(--s-5);
+  border-block: var(--rule);
+}
+
+.figures__value {
+  margin: var(--s-2) 0 0;
+  font-size: var(--t-3);
+}
+
+/* ---------- The argument ---------- */
+
+.steps {
+  display: grid;
+  margin-block-start: var(--s-8);
+  counter-reset: step;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+  gap: var(--s-5);
+  padding-block: var(--s-5);
+  border-block-start: 1px solid var(--washi-edge);
+  counter-increment: step;
+}
+
+.step__label {
+  font-family: var(--font-sans);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  color: var(--sumi-faint);
+}
+
+/* The step number sits with the label, since the pitch genuinely is a
+   sequence - this is the one place numbering is earned. */
+.step__label::before {
+  content: counter(step, decimal-leading-zero) '  ';
+  color: var(--accent);
+}
+
+.step__value {
+  max-width: 60ch;
+  color: var(--sumi-soft);
+}
+
+/* ---------- Risks ---------- */
+
+.risks {
+  margin-block-start: var(--s-8);
+  padding: var(--s-6);
+  background: var(--washi-deep);
+  border-inline-start: 2px solid var(--accent);
+}
+
+.risks__title { margin-block-end: var(--s-4); }
+
+.risks__list { display: grid; gap: var(--s-4); }
+
+.risks__item {
+  max-width: 58ch;
+  font-size: var(--t-small);
+  color: var(--sumi-soft);
+}
+
+/* ---------- Responsive ----------
+   On narrow screens the picker becomes a horizontal strip above the deck
+   rather than a sidebar squeezed into a column. */
+
+@media (max-width: 900px) {
+  .pitch { grid-template-columns: 1fr; }
+
+  .picker {
+    position: static;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(11rem, 1fr);
+    overflow-x: auto;
+    gap: var(--s-4);
+    padding-block-end: var(--s-3);
+    scroll-snap-type: x mandatory;
+  }
+
+  .picker__btn { scroll-snap-align: start; padding-inline-end: var(--s-3); }
+  .picker__title { font-size: var(--t-body); }
+
+  .step { grid-template-columns: 1fr; gap: var(--s-3); }
+}

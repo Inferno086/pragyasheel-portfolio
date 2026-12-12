@@ -1,0 +1,68 @@
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: clamp(var(--s-5), 4vw, var(--s-8));
+  padding-block: var(--s-8);
+  border-block-start: var(--rule);
+}
+.group:first-child { border-block-start: 0; padding-block-start: 0; }
+
+/* The kind sits in the margin as a running head, the way a printed reference
+   book labels its sections. */
+.group__kind {
+  font-family: var(--font-sans);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  color: var(--sumi-faint);
+  position: sticky;
+  top: 6rem;
+  align-self: start;
+}
+
+.group__items { display: grid; gap: var(--s-7); }
+
+.item__note {
+  max-width: 58ch;
+  margin-block-start: var(--s-3);
+  color: var(--sumi-soft);
+}
+
+/* Picks are set as a plain run-in list rather than as cards or cover art. */
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-5);
+  margin-block-start: var(--s-4);
+}
+
+.picks__item {
+  font-family: var(--font-sans);
+  font-size: var(--t-micro);
+  color: var(--sumi-faint);
+  padding-inline-start: var(--s-4);
+  border-inline-start: 1px solid var(--washi-edge);
+}
+
+/* ---------- Easter egg ---------- */
+
+.egg__inner { text-align: center; }
+
+.egg__glyph {
+  font-family: var(--font-jp);
+  font-size: 2rem;
+  color: var(--accent);
+}
+
+.egg__line { margin-block: var(--s-5) var(--s-3); }
+
+.egg__sub {
+  max-width: 40ch;
+  margin-inline: auto;
+  font-size: var(--t-small);
+  color: var(--sumi-soft);
+}
+
+@media (max-width: 760px) {
+  .group { grid-template-columns: 1fr; gap: var(--s-4); }
+  .group__kind { position: static; }
+}

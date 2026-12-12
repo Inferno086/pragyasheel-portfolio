@@ -1,0 +1,57 @@
+.story {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(var(--s-6), 5vw, var(--s-9));
+  align-items: start;
+}
+
+.story__text { max-width: var(--measure); }
+
+/* Serif body copy at a comfortable measure. The first paragraph is set larger
+   so the page opens rather than starts. */
+.story__para {
+  margin-block-end: var(--s-5);
+  line-height: var(--lh-body);
+  color: var(--sumi-soft);
+}
+
+.story__para:first-child {
+  font-size: var(--t-lead);
+  color: var(--sumi);
+}
+
+.story__figure {
+  margin: 0;
+  position: sticky;
+  top: 6rem;
+}
+
+.traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin-block-end: var(--s-7);
+}
+
+.traits__item {
+  padding: var(--s-3) var(--s-5);
+  border: var(--rule);
+  background: var(--washi);
+  font-family: var(--font-sans);
+  font-size: var(--t-small);
+  color: var(--sumi-soft);
+}
+
+.whiteboard__note { margin-block-start: var(--s-4); }
+
+.whiteboard { margin: 0; max-width: 30rem; }
+
+@media (max-width: 900px) {
+  .story { grid-template-columns: 1fr; }
+
+  .story__figure {
+    position: static;
+    order: -1;
+    max-width: 24rem;
+  }
+}

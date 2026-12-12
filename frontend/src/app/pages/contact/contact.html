@@ -1,0 +1,116 @@
+<app-page-intro
+  [glyph]="mark.glyph"
+  [gloss]="mark.gloss"
+  title="He answers."
+  standfirst="Especially if you disagree with something on this site. Every note here has a stated weak point, and he would rather hear about it than not."
+/>
+
+<section class="band band--flush-top">
+  <div class="shell contact">
+    <div class="contact__direct">
+      <h2 class="direct__title t-3">Directly</h2>
+
+      <a class="rule-link" [href]="'mailto:' + profile().email">
+        {{ profile().email }}
+      </a>
+
+      <h2 class="direct__title t-3 direct__title--spaced">Elsewhere</h2>
+
+      <ul class="elsewhere">
+        @for (social of profile().socials; track social.id) {
+          <li class="elsewhere__item">
+            <a [href]="social.url" class="elsewhere__link" rel="me noopener">
+              {{ social.label }}
+            </a>
+            <span class="elsewhere__detail">{{ social.detail }}</span>
+          </li>
+        }
+      </ul>
+
+      <p class="direct__note">
+        He is in {{ profile().location }}, so replies arrive on Indian time.
+      </p>
+    </div>
+
+    <div class="contact__form">
+      @if (handedOff()) {
+        <!-- Confirms exactly what happened, rather than claiming it was sent. -->
+        <div class="handed">
+          <h2 class="t-2">Your mail app should be open.</h2>
+          <p class="handed__body">
+            The message is drafted and addressed. It has not gone anywhere until
+            you press send there. If nothing opened, write to
+            <a class="rule-link" [href]="'mailto:' + profile().email">
+              {{ profile().email }}
+            </a>
+            instead.
+          </p>
+        </div>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="send()" novalidate>
+          <p class="form__intro">
+            This drafts a message in your own mail app. Nothing is stored on
+            this site.
+          </p>
+
+          <div class="field">
+            <label for="name" class="field__label">Your name</label>
+            <input
+              id="name"
+              type="text"
+              formControlName="name"
+              class="field__input"
+              autocomplete="name"
+              [attr.aria-invalid]="showError('name')"
+              [attr.aria-describedby]="showError('name') ? 'name-error' : null"
+            />
+            @if (showError('name')) {
+              <p id="name-error" class="field__error">
+                Add your name so he knows who is writing.
+              </p>
+            }
+          </div>
+
+          <div class="field">
+            <label for="email" class="field__label">Your email</label>
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              class="field__input"
+              autocomplete="email"
+              [attr.aria-invalid]="showError('email')"
+              [attr.aria-describedby]="showError('email') ? 'email-error' : null"
+            />
+            @if (showError('email')) {
+              <p id="email-error" class="field__error">
+                That address does not look right. He needs it to reply.
+              </p>
+            }
+          </div>
+
+          <div class="field">
+            <label for="message" class="field__label">Message</label>
+            <textarea
+              id="message"
+              rows="7"
+              formControlName="message"
+              class="field__input field__input--area"
+              [attr.aria-invalid]="showError('message')"
+              [attr.aria-describedby]="showError('message') ? 'message-error' : null"
+            ></textarea>
+            @if (showError('message')) {
+              <p id="message-error" class="field__error">
+                Write at least a sentence.
+              </p>
+            }
+          </div>
+
+          <button type="submit" class="btn btn--solid form__submit">
+            Draft the message
+          </button>
+        </form>
+      }
+    </div>
+  </div>
+</section>
