@@ -1,0 +1,44 @@
+<!--
+  The walk: a tall section (its height is the length of the path) with the
+  forest pinned to the screen inside it.
+-->
+<section class="walk" #walk aria-label="A walk through the forest, one stop for each part of the site">
+  <div class="stage">
+    <canvas class="stage__canvas" #canvas aria-hidden="true"></canvas>
+
+    <!-- Opening: the name, alone in the mist. -->
+    <div class="intro" #intro>
+      <p class="intro__eyebrow"><span lang="ja" aria-hidden="true">森の道</span> The forest path</p>
+      <h1 class="intro__name">Pragyasheel</h1>
+      <p class="intro__line">Karate, ideas, and the road between them.</p>
+      <p class="intro__hint" aria-hidden="true">Scroll to walk in</p>
+    </div>
+
+    <!-- One label per stop, positioned each frame beside its carved stone. -->
+    <ol class="stops">
+      @for (stop of stops; track stop.id) {
+        <li class="stop" #label [class.stop--left]="stop.side < 0">
+          <a class="stop__card" [routerLink]="stop.section.route">
+            <span class="stop__glyph" lang="ja" aria-hidden="true">{{ stop.glyph }}</span>
+            <span class="stop__text">
+              <span class="stop__name">{{ stop.section.navLabel }}</span>
+              <span class="stop__gloss">{{ stop.section.gloss }}</span>
+              <span class="stop__line">{{ stop.line }}</span>
+              <span class="stop__go">Step inside</span>
+            </span>
+          </a>
+        </li>
+      }
+    </ol>
+
+    <button type="button" class="skip" (click)="skip()">Skip the walk</button>
+
+    @if (!ready()) {
+      <div class="veil" role="status">
+        <p class="veil__text">Entering the forest <span class="veil__count">{{ loaded() }}%</span></p>
+      </div>
+    }
+
+    <p class="credit">Forest photography and scans: Poly Haven (CC0)</p>
+  </div>
+</section>

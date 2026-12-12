@@ -5,77 +5,86 @@
      and the text sits in the shade between them.
 
      The room is only on this page. Every other page starts on paper.        -->
-<section class="hero room">
-  <div class="shell hero__inner">
-    <!--
-      The one orchestrated moment on the site. Four blocks arrive in reading
-      order on first load, then the seal is pressed and starts breathing.
-      `--rise-step` sets each block's place in the queue; the timing itself
-      lives in styles.css.
-    -->
-    <div class="hero__text">
-      <p class="hero__eyebrow rise" style="--rise-step: 0">
-        <span class="hero__glyph" aria-hidden="true">序</span>
-        Pragyasheel, {{ profile().location }}
-      </p>
+@if (worldEnabled) {
+  <!-- The 3D forest walk. Three.js is only downloaded when this renders. -->
+  @defer (on immediate) {
+    <app-forest-world />
+  } @placeholder {
+    <div class="world-placeholder" aria-hidden="true"></div>
+  }
+} @else {
+  <section class="hero room">
+    <div class="shell hero__inner">
+      <!--
+        The one orchestrated moment on the site. Four blocks arrive in reading
+        order on first load, then the seal is pressed and starts breathing.
+        `--rise-step` sets each block's place in the queue; the timing itself
+        lives in styles.css.
+      -->
+      <div class="hero__text">
+        <p class="hero__eyebrow rise" style="--rise-step: 0">
+          <span class="hero__glyph" aria-hidden="true">序</span>
+          Pragyasheel, {{ profile().location }}
+        </p>
 
-      <h1 class="t-hero hero__title rise" style="--rise-step: 1">
-        {{ profile().headline }}
-      </h1>
+        <h1 class="t-hero hero__title rise" style="--rise-step: 1">
+          {{ profile().headline }}
+        </h1>
 
-      <p class="t-lead hero__intro rise" style="--rise-step: 3">
-        {{ profile().introduction }}
-      </p>
+        <p class="t-lead hero__intro rise" style="--rise-step: 3">
+          {{ profile().introduction }}
+        </p>
 
-      <div class="btn-row hero__actions rise" style="--rise-step: 4">
-        <a routerLink="/about" class="btn btn--solid">Start with who he is</a>
-        <a routerLink="/resume" class="btn btn--ghost">Read the resume</a>
-      </div>
-    </div>
-
-    <!--
-      The window. It runs off the right edge of the page on purpose - you are
-      sitting to one side of it, not square in front of it, and a window that
-      fits neatly inside the column reads as a picture of a window.
-    -->
-    <div class="hero__window rise" style="--rise-step: 2">
-      <div class="window">
-        <div class="window__opening">
-          <app-forest-window />
-          <!-- The wall has thickness, so the opening is shadowed on the
-               inside edges where the light does not reach round. -->
-          <span class="window__reveal" aria-hidden="true"></span>
+        <div class="btn-row hero__actions rise" style="--rise-step: 4">
+          <a routerLink="/about" class="btn btn--solid">Start with who he is</a>
+          <a routerLink="/resume" class="btn btn--ghost">Read the resume</a>
         </div>
-
-        <!-- The frame, the bars across it, and the casement standing open
-             against the left jamb. -->
-        <span class="window__frame" aria-hidden="true"></span>
-        <span class="window__bar window__bar--v" aria-hidden="true"></span>
-        <span class="window__bar window__bar--h" aria-hidden="true"></span>
-        <span class="window__casement" aria-hidden="true"></span>
-        <span class="window__sill" aria-hidden="true"></span>
       </div>
 
-      <!-- A print, stood up on the sill. Same photograph as before; it has
-           simply been put somewhere rather than hung in a grid. -->
-      <figure class="hero__figure">
-        <div class="frame hero__frame">
-          <img
-            src="img/pragyasheel-night-ride.jpg"
-            alt="Pragyasheel standing at a railing at night in a camouflage jacket and beanie, holding a motorcycle helmet, with city lights spread out below."
-            width="1200"
-            height="1600"
-            fetchpriority="high"
-          />
+      <!--
+        The window. It runs off the right edge of the page on purpose - you are
+        sitting to one side of it, not square in front of it, and a window that
+        fits neatly inside the column reads as a picture of a window.
+      -->
+      <div class="hero__window rise" style="--rise-step: 2">
+        <div class="window">
+          <div class="window__opening">
+            <app-forest-window />
+            <!-- The wall has thickness, so the opening is shadowed on the
+                 inside edges where the light does not reach round. -->
+            <span class="window__reveal" aria-hidden="true"></span>
+          </div>
+
+          <!-- The frame, the bars across it, and the casement standing open
+               against the left jamb. -->
+          <span class="window__frame" aria-hidden="true"></span>
+          <span class="window__bar window__bar--v" aria-hidden="true"></span>
+          <span class="window__bar window__bar--h" aria-hidden="true"></span>
+          <span class="window__casement" aria-hidden="true"></span>
+          <span class="window__sill" aria-hidden="true"></span>
         </div>
-        <span class="seal seal--live hero__seal" aria-hidden="true">縁</span>
-        <figcaption class="frame-caption">
-          Forty minutes out of the city, where the streetlights stop.
-        </figcaption>
-      </figure>
+
+        <!-- A print, stood up on the sill. Same photograph as before; it has
+             simply been put somewhere rather than hung in a grid. -->
+        <figure class="hero__figure">
+          <div class="frame hero__frame">
+            <img
+              src="img/pragyasheel-night-ride.jpg"
+              alt="Pragyasheel standing at a railing at night in a camouflage jacket and beanie, holding a motorcycle helmet, with city lights spread out below."
+              width="1200"
+              height="1600"
+              fetchpriority="high"
+            />
+          </div>
+          <span class="seal seal--live hero__seal" aria-hidden="true">縁</span>
+          <figcaption class="frame-caption">
+            Forty minutes out of the city, where the streetlights stop.
+          </figcaption>
+        </figure>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
+}
 
 
 <!-- ============================================================ 人 — the person -->
@@ -85,10 +94,11 @@
 
     <div class="split">
       <div class="split__lead">
-        <h2 class="t-1">He wrote this list about himself.</h2>
+        <h2 class="t-1">What the class wrote on the board.</h2>
         <p class="t-body about__note">
-          Not for a website. On a whiteboard, in his own handwriting, while
-          someone photographed it. It is the most accurate thing here.
+          His classmates went round the room writing a few words for each
+          person. This was his turn. Generous, as these lists always are,
+          and not his own description of himself.
         </p>
         <a routerLink="/about" class="rule-link">The longer version</a>
       </div>

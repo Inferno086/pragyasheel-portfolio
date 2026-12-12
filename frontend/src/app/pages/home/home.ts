@@ -9,6 +9,7 @@ import { ArticleCard } from '../../shared/components/article-card/article-card';
 import { IdeaCard } from '../../shared/components/idea-card/idea-card';
 import { RevealDirective } from '../../shared/directives/reveal.directive';
 import { ForestWindow } from './forest-window/forest-window';
+import { ForestWorldComponent } from './forest-world/forest-world';
 
 /**
  * The homepage.
@@ -26,13 +27,29 @@ import { ForestWindow } from './forest-window/forest-window';
  */
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, SectionMark, ArticleCard, IdeaCard, RevealDirective, ForestWindow],
+  imports: [
+    RouterLink,
+    SectionMark,
+    ArticleCard,
+    IdeaCard,
+    RevealDirective,
+    ForestWindow,
+    ForestWorldComponent,
+  ],
   templateUrl: './home.html',
   styleUrl: './home.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Home {
   private readonly content = inject(ContentService);
+
+  /**
+   * Whether this visitor gets the 3D walk. It needs WebGL 2, and it is
+   * skipped for anyone who has asked their system for reduced motion: they
+   * get the still forest window and the same content, without the camera
+   * moving under them.
+   */
+  readonly worldEnabled = canWalk();
 
   readonly profile = toSignal(this.content.getProfile(), { requireSync: true });
   readonly karate = toSignal(this.content.getKarateProfile(), { requireSync: true });
@@ -68,4 +85,14 @@ export class Home {
     personal: sectionFor('/personal'),
     contact: sectionFor('/contact'),
   };
+}
+
+function canWalk(): boolean {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return false;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
+  try {
+    return !!document.createElement('canvas').getContext('webgl2');
+  } catch {
+    return false;
+  }
 }
