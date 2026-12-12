@@ -1,5 +1,7 @@
-# Builds the Angular frontend and publishes it to GitHub Pages on every push
-# to main (SRS 32).
+# Publishes the Angular frontend to GitHub Pages. MANUAL ONLY: the site is not
+# deployed yet, so this runs only when started from the Actions tab
+# (Actions -> Deploy frontend to GitHub Pages -> Run workflow).
+# Note: Pages on a private repository needs a paid GitHub plan.
 #
 # ---------------------------------------------------------------------------
 # BEFORE THIS WORKS, DO TWO THINGS ON GITHUB
@@ -16,9 +18,9 @@
 name: Deploy frontend to GitHub Pages
 
 on:
-  push:
-    branches: [main]
-  # Lets you re-run a deploy from the Actions tab without pushing anything.
+  # Manual only. To deploy on every push to main again, add:
+  #   push:
+  #     branches: [main]
   workflow_dispatch:
 
 # The permissions the deploy action needs. Nothing more is granted.

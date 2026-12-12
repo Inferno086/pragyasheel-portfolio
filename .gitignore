@@ -1,0 +1,22 @@
+# Dependencies and build output
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Environment and secrets (never commit these)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs
+*.log
+
+# Editors and OS files
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

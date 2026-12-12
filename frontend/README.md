@@ -1,6 +1,6 @@
 # Pragyasheel — frontend
 
-Angular 22 frontend for the personal site described in `../../SRS.txt`.
+Angular 22 frontend for the Pragyasheel portfolio. See the [root README](../README.md) for an overview.
 Frontend-only for now, with mock data. No backend, by design.
 
 ## Running it
