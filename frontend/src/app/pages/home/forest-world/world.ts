@@ -88,6 +88,34 @@ export function pathX(z: number): number {
   return 1.3 * Math.sin(z * 0.045) + 0.55 * Math.sin(z * 0.11 + 1.3);
 }
 
+/**
+ * Smooth 2D value noise with three octaves, in [0, 1]. Each seed gives an
+ * independent field, so density, height and colour never line up.
+ */
+function fbm(seed: number): (x: number, z: number) => number {
+  const hash = (i: number, j: number) => {
+    const h = Math.sin(i * 127.1 + j * 311.7 + seed * 74.7) * 43758.5453;
+    return h - Math.floor(h);
+  };
+  const smooth = (t: number) => t * t * (3 - 2 * t);
+  const noise = (x: number, z: number) => {
+    const i = Math.floor(x);
+    const j = Math.floor(z);
+    const fx = smooth(x - i);
+    const fz = smooth(z - j);
+    const a = hash(i, j);
+    const b = hash(i + 1, j);
+    const c = hash(i, j + 1);
+    const d = hash(i + 1, j + 1);
+    return a + (b - a) * fx + (c - a) * fz + (a - b - c + d) * fx * fz;
+  };
+  // Octaves average towards 0.5; stretch the result back out to use the full range.
+  return (x, z) => {
+    const v = noise(x, z) * 0.57 + noise(x * 2.03 + 17.1, z * 2.03 - 3.7) * 0.29 + noise(x * 4.11 - 9.2, z * 4.11 + 5.3) * 0.14;
+    return Math.min(1, Math.max(0, (v - 0.22) / 0.56));
+  };
+}
+
 /** A small seeded random, so the forest is the same on every visit. */
 function seeded(seed: number): () => number {
   let s = seed >>> 0;
@@ -630,7 +658,24 @@ export class ForestWorld {
     }
     const blade = mergeGeometries(parts);
 
-    const count = lite ? 100000 : 360000;
+    // Three independent, irregular noise fields (no repeating pattern):
+    // where the grass is thick, how tall it grows, and what colour it is.
+    const thick = fbm(11);
+    const tall = fbm(23);
+    const tint = fbm(37);
+    const dryness = fbm(51);
+    const clumps = fbm(67);
+    // Shades of green found on a forest floor, dark to light, plus straw.
+    const palette = [
+      [0.29, 0.5, 0.13], // deep shade green
+      [0.26, 0.52, 0.19], // forest green
+      [0.32, 0.36, 0.2], // cool blue-green
+      [0.22, 0.55, 0.24], // fresh green
+      [0.19, 0.48, 0.25], // olive
+      [0.2, 0.62, 0.32], // sunlit yellow-green
+    ];
+
+    const count = lite ? 150000 : 560000;
     const grass = new THREE.InstancedMesh(blade, this.grassMaterial(), count);
     const m = new THREE.Matrix4();
     const q = new THREE.Quaternion();
@@ -638,24 +683,46 @@ export class ForestWorld {
     const colour = new THREE.Color();
     const clear = this.options.stops.map((s) => s.z);
     let n = 0;
-    for (let tries = 0; n < count && tries < count * 4; tries++) {
+    for (let tries = 0; n < count && tries < count * 5; tries++) {
       const z = THREE.MathUtils.lerp(16, -104, rand());
       const offset = (rand() < 0.5 ? -1 : 1) * 14 * Math.pow(rand(), 1.7);
       const x = pathX(z) + offset;
       const fromPath = Math.abs(offset);
-      if (fromPath < 0.55) continue;
-      if (fromPath < 1.5 && rand() < 0.75) continue;
-      // Patchy clumps rather than an even lawn.
-      const patch = 0.5 + 0.5 * Math.sin(x * 0.55 + 1.3) * Math.sin(z * 0.47 - 0.6);
-      if (rand() > 0.25 + patch * 0.75) continue;
+      if (fromPath < 0.5) continue;
+      if (fromPath < 1.5 && rand() < 0.7) continue;
       if (clear.some((cz) => Math.hypot(x - pathX(cz), z - cz) < 1.2)) continue;
-      const height = 0.12 + rand() * 0.26 + patch * 0.12;
-      e.set((rand() - 0.5) * 0.5, rand() * Math.PI * 2, (rand() - 0.5) * 0.5);
+
+      // Density: broad thick and thin regions, with tight crowded clumps inside.
+      const d = thick(x * 0.09, z * 0.09);
+      const c = clumps(x * 0.45, z * 0.45);
+      const density = THREE.MathUtils.clamp(0.1 + 0.95 * Math.pow(d, 1.2) + 0.6 * Math.max(0, c - 0.6), 0, 1);
+      if (rand() > density) continue;
+
+      // Length: some stretches cropped short, others long and unkempt.
+      const t = tall(x * 0.07, z * 0.07);
+      const height = (0.08 + 0.62 * Math.pow(t, 1.3)) * (0.8 + 0.4 * d) * (0.7 + rand() * 0.6);
+
+      e.set((rand() - 0.5) * 0.7, rand() * Math.PI * 2, (rand() - 0.5) * 0.7);
       q.setFromEuler(e);
-      m.compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(0.6 + rand() * 0.8, height, 1));
+      m.compose(new THREE.Vector3(x, 0, z), q, new THREE.Vector3(0.5 + rand() * 1.0, height, 1));
       grass.setMatrixAt(n, m);
-      const dry = rand() < 0.08;
-      colour.setHSL(dry ? 0.13 : 0.25 + (rand() - 0.5) * 0.05, dry ? 0.35 : 0.5 + rand() * 0.2, dry ? 0.3 : 0.2 + rand() * 0.12);
+
+      // Colour: drift through the palette across the floor, jitter per blade,
+      // and let a few patches dry out to straw.
+      const pick = THREE.MathUtils.clamp(tint(x * 0.06, z * 0.06) * (palette.length - 1) + (rand() - 0.5) * 1.6, 0, palette.length - 1);
+      const i = Math.floor(pick);
+      const f = pick - i;
+      const a1 = palette[i];
+      const a2 = palette[Math.min(i + 1, palette.length - 1)];
+      let h = a1[0] + (a2[0] - a1[0]) * f;
+      let sat = a1[1] + (a2[1] - a1[1]) * f;
+      let l = (a1[2] + (a2[2] - a1[2]) * f) * (0.85 + rand() * 0.3);
+      const dry = THREE.MathUtils.smoothstep(dryness(x * 0.05, z * 0.05), 0.68, 0.85) * (0.5 + rand() * 0.5);
+      if (rand() < 0.04) h -= 0.06; // the odd yellowing blade anywhere
+      h = h + (0.12 - h) * dry;
+      sat = sat + (0.32 - sat) * dry;
+      l = l + (0.34 - l) * dry;
+      colour.setHSL(h, sat, l);
       grass.setColorAt(n, colour);
       n++;
     }
