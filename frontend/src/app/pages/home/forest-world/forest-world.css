@@ -75,6 +75,44 @@
   50% { opacity: 0.9; transform: translateY(4px); }
 }
 
+/* ---------- The end of the path ---------- */
+
+.destination {
+  position: absolute;
+  top: 8svh;
+  left: 50%;
+  width: min(42rem, 88vw);
+  margin: 0;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 14px);
+  pointer-events: none;
+  text-shadow: 0 1px 18px rgba(8, 12, 20, 0.8), 0 0 2px rgba(8, 12, 20, 0.6);
+}
+
+.destination__quote {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(1.3rem, 1rem + 1.2vw, 2rem);
+  line-height: 1.45;
+  color: #f4ecd8;
+}
+
+.destination__quote p { margin: 0; }
+
+.destination__source {
+  margin-top: 1.1rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #e9cf98;
+  opacity: 0.85;
+}
+
 /* ---------- Stop links: a page name above a lantern ---------- */
 
 .stops { list-style: none; margin: 0; padding: 0; }
