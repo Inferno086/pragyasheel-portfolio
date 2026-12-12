@@ -14,24 +14,23 @@
       <p class="intro__hint" aria-hidden="true">Scroll to walk in</p>
     </div>
 
-    <!-- One label per stop, positioned each frame beside its carved stone. -->
+    <!-- One link per stop, kept above its lantern each frame. -->
     <ol class="stops">
       @for (stop of stops; track stop.id) {
-        <li class="stop" #label [class.stop--left]="stop.side < 0">
-          <a class="stop__card" [routerLink]="stop.section.route">
-            <span class="stop__glyph" lang="ja" aria-hidden="true">{{ stop.glyph }}</span>
-            <span class="stop__text">
-              <span class="stop__name">{{ stop.section.navLabel }}</span>
-              <span class="stop__gloss">{{ stop.section.gloss }}</span>
-              <span class="stop__line">{{ stop.line }}</span>
-              <span class="stop__go">Step inside</span>
-            </span>
-          </a>
+        <li class="stop" #label>
+          <a class="stop__link" [routerLink]="stop.section.route" tabindex="-1">{{ stop.section.navLabel }}</a>
         </li>
       }
     </ol>
 
-    <button type="button" class="skip" (click)="skip()">Skip the walk</button>
+    <!-- The same links for keyboards and screen readers, which cannot walk. -->
+    <nav class="sr-only" aria-label="Pages">
+      <ul>
+        @for (stop of stops; track stop.id) {
+          <li><a [routerLink]="stop.section.route">{{ stop.section.navLabel }}</a></li>
+        }
+      </ul>
+    </nav>
 
     @if (!ready()) {
       <div class="veil" role="status">

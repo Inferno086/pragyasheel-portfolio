@@ -1,11 +1,15 @@
 <a class="skip-link" href="#main">Skip to content</a>
 
-<app-belt-spine />
-
-<app-site-nav />
+<!-- The forest homepage stands alone: no bar, spine or footer around it. -->
+@if (!onForest()) {
+  <app-belt-spine />
+  <app-site-nav />
+}
 
 <main id="main" tabindex="-1">
   <router-outlet />
 </main>
 
-<app-site-footer />
+@if (!onForest()) {
+  <app-site-footer />
+}
