@@ -1,7 +1,8 @@
-# Publishes the Angular frontend to GitHub Pages. MANUAL ONLY: the site is not
-# deployed yet, so this runs only when started from the Actions tab
+# Publishes the Angular frontend to GitHub Pages on every push to main. It can
+# also be started by hand from the Actions tab
 # (Actions -> Deploy frontend to GitHub Pages -> Run workflow).
-# Note: Pages on a private repository needs a paid GitHub plan.
+# Note: Pages on a private repository needs a paid GitHub plan; on a free
+# plan the repository has to be public.
 #
 # ---------------------------------------------------------------------------
 # BEFORE THIS WORKS, DO TWO THINGS ON GITHUB
@@ -9,8 +10,8 @@
 #   2. Nothing else. The base href is worked out automatically below.
 #
 # PATHS
-#   The repository root is the `Code/` folder, so everything below is relative
-#   to that: the Angular app is in `frontend/`. If the repo root ever moves,
+#   Everything below is relative to the repository root: the Angular app is
+#   in `frontend/`. If the repo root ever moves,
 #   the three paths to update are `working-directory`, `cache-dependency-path`
 #   and the artifact `path`.
 # ---------------------------------------------------------------------------
@@ -18,9 +19,8 @@
 name: Deploy frontend to GitHub Pages
 
 on:
-  # Manual only. To deploy on every push to main again, add:
-  #   push:
-  #     branches: [main]
+  push:
+    branches: [main]
   workflow_dispatch:
 
 # The permissions the deploy action needs. Nothing more is granted.
