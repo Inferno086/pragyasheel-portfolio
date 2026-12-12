@@ -119,6 +119,8 @@ export class ForestWorld {
   private mist: THREE.Mesh[] = [];
   private motes?: THREE.Points;
   private glows: THREE.Sprite[] = [];
+  private paperMaterial?: THREE.MeshStandardMaterial;
+  private poolMaterial?: THREE.MeshBasicMaterial;
 
   /** Where the visitor has scrolled to (target) and where the camera is (eased). */
   private target = 0;
@@ -253,7 +255,6 @@ export class ForestWorld {
     this.buildLight();
     this.buildGround();
     this.buildTrunks(rand);
-    this.buildStones(rand);
     this.buildTorii();
     this.buildStops();
     this.buildShafts(rand);
@@ -355,8 +356,13 @@ export class ForestWorld {
     }
     geometry.computeVertexNormals();
 
-    const material = this.pbr('forest_leaves_02', [46, 72], { transparent: true });
+    // Moss and pine needles under the trees, as in the photograph; a worn
+    // strip of leaf litter and earth along the path itself.
+    const material = this.pbr('forrest_ground_01', [40, 62], { transparent: true });
+    const pathMap = this.texture('tex/forest_leaves_02/diff.jpg', true);
+    pathMap.wrapS = pathMap.wrapT = THREE.RepeatWrapping;
     material.onBeforeCompile = (shader) => {
+      shader.uniforms['pathMap'] = { value: pathMap };
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vWorldPos;')
         .replace(
@@ -364,10 +370,15 @@ export class ForestWorld {
           '#include <worldpos_vertex>\nvWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
         );
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vWorldPos;')
+        .replace('#include <common>', '#include <common>\nvarying vec3 vWorldPos;\nuniform sampler2D pathMap;')
         .replace(
           '#include <map_fragment>',
           `#include <map_fragment>
+          float pathCentre = 1.3 * sin(0.045 * vWorldPos.z) + 0.55 * sin(0.11 * vWorldPos.z + 1.3);
+          float wobble = 0.5 * sin(vWorldPos.z * 0.8) * sin(vWorldPos.x * 1.3 + 2.0);
+          float worn = 1.0 - smoothstep(0.9, 2.4, abs(vWorldPos.x - pathCentre) + wobble);
+          vec3 litter = texture2D(pathMap, vWorldPos.xz * 0.33).rgb;
+          diffuseColor.rgb = mix(diffuseColor.rgb, litter * vec3(0.85, 0.8, 0.75), worn * 0.85);
           // Break up the tiling with slow patches of darker, damper ground.
           float patchA = sin(vWorldPos.x * 0.21) * sin(vWorldPos.z * 0.17);
           float patchB = sin(vWorldPos.x * 0.07 + 1.7) * sin(vWorldPos.z * 0.05 + 0.4);
@@ -387,15 +398,52 @@ export class ForestWorld {
     this.scene.add(ground);
   }
 
-  /** Tall, straight cedar trunks that dissolve upward into the mist. */
-  private buildTrunks(rand: () => number): void {
+  /**
+   * Cedar trunks. Each of three shapes is a tall cylinder that tapers,
+   * swells into root buttresses at the foot, and bends a little, so no two
+   * read as the same pole. Bark is the 2k scan on desktop.
+   */
+  private trunkGeometry(rand: () => number): THREE.BufferGeometry {
     const height = 30;
-    const geometry = new THREE.CylinderGeometry(0.72, 1, height, 16, 1, true);
-    geometry.translate(0, height / 2 - 0.3, 0);
-    const material = this.pbr('japanese_cedar_bark', [2, 22], { color: '#c9c2b6' });
-    // Far trunks dissolve (screen-door, so no sorting issues) into the real
-    // trunks of the photograph behind them instead of reading as grey bars.
-    // Near the ground they darken with damp moss.
+    const g = new THREE.CylinderGeometry(1, 1, height, 28, 60, true);
+    g.translate(0, height / 2 - 0.4, 0);
+    const p = g.attributes['position'] as THREE.BufferAttribute;
+    const lobes = 4 + Math.floor(rand() * 3);
+    const lobePhase = rand() * Math.PI * 2;
+    const bendA = (rand() - 0.5) * 0.5;
+    const bendB = (rand() - 0.5) * 0.4;
+    const phase = rand() * 10;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i);
+      const y = p.getY(i);
+      const z = p.getZ(i);
+      const angle = Math.atan2(z, x);
+      // Taper: full width at the foot, about 60% by the top of the frame.
+      let r = THREE.MathUtils.lerp(1, 0.62, Math.min(1, Math.max(0, y) / height));
+      // Root buttresses: lobes that flare out over the first metre or so.
+      const foot = Math.exp(-Math.max(0, y + 0.4) * 2.2);
+      r *= 1 + foot * (0.55 + 0.45 * Math.max(0, Math.sin(angle * lobes + lobePhase)));
+      // Low ridges running up the trunk, like the fluting on old cedars.
+      r *= 1 + 0.035 * Math.sin(angle * 7 + y * 0.15 + phase) + 0.02 * Math.sin(angle * 13 - y * 0.3);
+      // A slow bend, so the trunk is not a ruler-straight pole.
+      const t = Math.max(0, y) / height;
+      const bx = bendA * Math.sin(t * 2.4 + phase) * t * 3;
+      const bz = bendB * Math.sin(t * 1.7 + phase * 0.5) * t * 3;
+      p.setXYZ(i, Math.cos(angle) * r + bx, y, Math.sin(angle) * r + bz);
+    }
+    g.computeVertexNormals();
+    return g;
+  }
+
+  private buildTrunks(rand: () => number): void {
+    const lite = this.options.lite;
+    const material = this.pbr(lite ? 'japanese_cedar_bark' : 'japanese_cedar_bark2k', [3, 18], {
+      color: '#bdb2a4',
+      normalScale: new THREE.Vector2(1.6, 1.6),
+      transparent: true,
+    });
+    // Trunks fade smoothly into the photograph's own trunks past about 22 m,
+    // and darken with damp moss near the ground.
     material.onBeforeCompile = (shader) => {
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vWorldPos;')
@@ -404,92 +452,57 @@ export class ForestWorld {
           '#include <worldpos_vertex>\nvWorldPos = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;',
         );
       shader.fragmentShader = shader.fragmentShader
-        .replace(
-          '#include <common>',
-          `#include <common>
-          varying vec3 vWorldPos;
-          float trunkHash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }`,
-        )
-        .replace(
-          '#include <clipping_planes_fragment>',
-          `#include <clipping_planes_fragment>
-          float trunkDist = distance(vWorldPos.xz, cameraPosition.xz);
-          if (trunkHash(floor(gl_FragCoord.xy)) < smoothstep(24.0, 34.0, trunkDist)) discard;`,
-        )
+        .replace('#include <common>', '#include <common>\nvarying vec3 vWorldPos;')
         .replace(
           '#include <map_fragment>',
           `#include <map_fragment>
-          float damp = 1.0 - smoothstep(0.0, 1.6, vWorldPos.y);
-          diffuseColor.rgb *= mix(1.0, 0.55, damp);
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.75, 0.9, 0.6), damp * 0.6);`,
+          float damp = 1.0 - smoothstep(0.0, 1.8, vWorldPos.y);
+          diffuseColor.rgb *= mix(1.0, 0.6, damp);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.72, 0.92, 0.55), damp * 0.7);`,
+        )
+        .replace(
+          '#include <dithering_fragment>',
+          `#include <dithering_fragment>
+          float trunkDist = distance(vWorldPos.xz, cameraPosition.xz);
+          gl_FragColor.a *= 1.0 - smoothstep(22.0, 36.0, trunkDist);`,
         );
     };
 
     const clear = this.options.stops.map((s) => s.z);
     const spots: THREE.Matrix4[] = [];
-    const count = this.options.lite ? 240 : 420;
+    const count = lite ? 200 : 360;
     let attempts = 0;
     while (spots.length < count && attempts++ < count * 12) {
-      const z = THREE.MathUtils.lerp(26, -170, rand());
-      const x = THREE.MathUtils.lerp(-46, 46, Math.pow(rand(), 1.0)) ;
+      const z = THREE.MathUtils.lerp(26, -130, rand());
+      const x = THREE.MathUtils.lerp(-40, 40, rand());
       const fromPath = Math.abs(x - pathX(z));
-      if (fromPath < 2.8) continue;
-      // Each stop is a small clearing.
+      if (fromPath < 3) continue;
       if (clear.some((cz) => Math.hypot(x - pathX(cz), z - cz) < 6.5)) continue;
-      // Thin out the far sides so the eye is drawn down the path.
-      if (fromPath > 24 && rand() < 0.5) continue;
+      if (fromPath > 22 && rand() < 0.5) continue;
+      // Keep trunks from overlapping each other.
+      const pos = new THREE.Vector3(x, 0, z);
+      if (spots.some((m) => new THREE.Vector3().setFromMatrixPosition(m).distanceTo(pos) < 1.6)) continue;
 
-      const radius = THREE.MathUtils.lerp(0.2, 0.42, rand() * rand());
-      const matrix = new THREE.Matrix4().compose(
-        new THREE.Vector3(x, 0, z),
-        new THREE.Quaternion().setFromEuler(
-          new THREE.Euler((rand() - 0.5) * 0.03, rand() * Math.PI * 2, (rand() - 0.5) * 0.03),
+      const radius = THREE.MathUtils.lerp(0.22, 0.5, rand() * rand());
+      spots.push(
+        new THREE.Matrix4().compose(
+          pos,
+          new THREE.Quaternion().setFromEuler(
+            new THREE.Euler((rand() - 0.5) * 0.03, rand() * Math.PI * 2, (rand() - 0.5) * 0.03),
+          ),
+          new THREE.Vector3(radius, 1, radius),
         ),
-        new THREE.Vector3(radius, 1, radius),
       );
-      spots.push(matrix);
     }
 
-    const trunks = new THREE.InstancedMesh(geometry, material, spots.length);
-    spots.forEach((m, i) => trunks.setMatrixAt(i, m));
-    trunks.castShadow = !this.options.lite;
-    trunks.receiveShadow = true;
-    this.scene.add(trunks);
-  }
-
-  /** Irregular stepping stones laid along the path. */
-  private buildStones(rand: () => number): void {
-    const material = this.pbr('mossy_rock', [1, 1], { color: '#b9b8ae' });
-    const variants = [0, 1, 2].map(() => {
-      const g = new THREE.CylinderGeometry(0.5, 0.56, 0.16, 9, 1);
-      const p = g.attributes['position'] as THREE.BufferAttribute;
-      for (let i = 0; i < p.count; i++) {
-        const angle = Math.atan2(p.getZ(i), p.getX(i));
-        const k = 1 + 0.18 * Math.sin(angle * 3 + rand() * 6) + (rand() - 0.5) * 0.08;
-        p.setX(i, p.getX(i) * k);
-        p.setZ(i, p.getZ(i) * k * 0.72);
-        if (p.getY(i) > 0) p.setY(i, p.getY(i) + (rand() - 0.5) * 0.04);
-      }
-      g.computeVertexNormals();
-      return g;
-    });
-
-    const per = Math.ceil((START_Z - END_Z + 6) / 1.15 / variants.length);
+    const variants = [0, 1, 2].map(() => this.trunkGeometry(rand));
     variants.forEach((geometry, v) => {
-      const mesh = new THREE.InstancedMesh(geometry, material, per);
-      let n = 0;
-      for (let z = START_Z - v * 1.15; z > END_Z - 6 && n < per; z -= 1.15 * variants.length) {
-        const matrix = new THREE.Matrix4().compose(
-          new THREE.Vector3(pathX(z) + (rand() - 0.5) * 0.35, 0.02, z + (rand() - 0.5) * 0.2),
-          new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (rand() - 0.5) * 0.7, 0)),
-          new THREE.Vector3(1, 1, 1).multiplyScalar(0.85 + rand() * 0.3),
-        );
-        mesh.setMatrixAt(n++, matrix);
-      }
-      mesh.count = n;
-      mesh.receiveShadow = true;
-      mesh.castShadow = !this.options.lite;
-      this.scene.add(mesh);
+      const mine = spots.filter((_, i) => i % variants.length === v);
+      const trunks = new THREE.InstancedMesh(geometry, material, mine.length);
+      mine.forEach((m, i) => trunks.setMatrixAt(i, m));
+      trunks.castShadow = !lite;
+      trunks.receiveShadow = true;
+      this.scene.add(trunks);
     });
   }
 
@@ -539,7 +552,7 @@ export class ForestWorld {
   private buildStops(): void {
     const stone = this.pbr('mossy_rock', [1, 1.6], { color: '#aeada4' });
     const lanternStone = this.pbr('mossy_rock', [1, 1], { color: '#b5b3a8' });
-    const flame = new THREE.MeshBasicMaterial({ color: '#ffb56b', fog: false });
+    const flame = new THREE.MeshBasicMaterial({ color: '#ffe2b0', fog: false });
     const halo = new THREE.SpriteMaterial({
       map: this.radialTexture('#ffcf8a'),
       color: '#ffb36a',
@@ -587,7 +600,11 @@ export class ForestWorld {
     }
   }
 
-  /** A tōrō: base, post, platform, lit firebox, flared roof, jewel finial. */
+  /**
+   * A tōrō: plinth, post, platform, a paper-screened firebox with a small
+   * flame inside, layered eaves, and a jewel finial. Each one flickers on its
+   * own and throws a warm pool of light on the ground.
+   */
   private lantern(
     stone: THREE.Material,
     flame: THREE.Material,
@@ -602,27 +619,96 @@ export class ForestWorld {
       group.add(mesh);
       return mesh;
     };
-    add(new THREE.CylinderGeometry(0.3, 0.36, 0.18, 6), 0.09);
-    add(new THREE.CylinderGeometry(0.1, 0.12, 0.62, 12), 0.49);
-    add(new THREE.CylinderGeometry(0.28, 0.2, 0.14, 6), 0.87);
-    // Firebox: four corner posts around a glowing core.
+    add(new THREE.CylinderGeometry(0.34, 0.4, 0.12, 6), 0.06);
+    add(new THREE.CylinderGeometry(0.24, 0.3, 0.1, 6), 0.17);
+    add(new THREE.CylinderGeometry(0.095, 0.12, 0.56, 16), 0.5);
+    add(new THREE.TorusGeometry(0.11, 0.025, 6, 16), 0.62).rotation.x = Math.PI / 2;
+    add(new THREE.CylinderGeometry(0.3, 0.18, 0.13, 6), 0.84);
+
+    // Firebox: four stone posts, a lintel, and paper screens lit from inside.
     for (let i = 0; i < 4; i++) {
       const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-      const post = add(new THREE.BoxGeometry(0.07, 0.3, 0.07), 1.09);
+      const post = add(new THREE.BoxGeometry(0.075, 0.32, 0.075), 1.07);
       post.position.x = Math.cos(a) * 0.17;
       post.position.z = Math.sin(a) * 0.17;
     }
-    add(new THREE.BoxGeometry(0.2, 0.22, 0.2), 1.09, flame);
-    add(new THREE.ConeGeometry(0.46, 0.3, 6, 1), 1.39);
-    add(new THREE.CylinderGeometry(0.05, 0.08, 0.08, 8), 1.57);
-    add(new THREE.SphereGeometry(0.07, 12, 8), 1.66);
+    add(new THREE.CylinderGeometry(0.27, 0.25, 0.05, 6), 1.25);
+    const paper = this.paperMaterial ??= new THREE.MeshStandardMaterial({
+      color: '#3a2a1c',
+      emissive: new THREE.Color('#ffae5c'),
+      emissiveMap: this.shojiTexture(),
+      emissiveIntensity: 1.6,
+      roughness: 1,
+      side: THREE.DoubleSide,
+    });
+    for (let i = 0; i < 4; i++) {
+      const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.23, 0.26), paper);
+      const a = (i / 4) * Math.PI * 2;
+      screen.position.set(Math.cos(a) * 0.12, 1.07, Math.sin(a) * 0.12);
+      screen.rotation.y = -a + Math.PI / 2;
+      group.add(screen);
+    }
+    add(new THREE.SphereGeometry(0.035, 10, 8), 1.05, flame).scale.y = 1.6;
 
-    const glow = new THREE.Sprite(halo);
-    glow.scale.setScalar(1.1);
-    glow.position.y = 1.09;
+    // Roof: thick eave slab, then a sloped cap whose corners lift slightly.
+    add(new THREE.CylinderGeometry(0.5, 0.5, 0.045, 6), 1.3);
+    const cap = new THREE.ConeGeometry(0.49, 0.3, 6, 3);
+    const cp = cap.attributes['position'] as THREE.BufferAttribute;
+    for (let i = 0; i < cp.count; i++) {
+      const r = Math.hypot(cp.getX(i), cp.getZ(i));
+      if (r > 0.4) cp.setY(i, cp.getY(i) + (r - 0.4) * 0.9);
+    }
+    cap.computeVertexNormals();
+    add(cap, 1.47);
+    add(new THREE.CylinderGeometry(0.05, 0.08, 0.08, 8), 1.65);
+    add(new THREE.SphereGeometry(0.075, 14, 10), 1.74).scale.y = 1.25;
+
+    const glow = new THREE.Sprite(halo.clone());
+    glow.scale.setScalar(1.25);
+    glow.position.y = 1.07;
     group.add(glow);
     this.glows.push(glow);
+
+    // Warm pool of light on the ground around the lantern.
+    const pool = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.2, 3.2),
+      (this.poolMaterial ??= new THREE.MeshBasicMaterial({
+        map: this.radialTexture('#ff9a45'),
+        transparent: true,
+        opacity: 0.32,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -4,
+      })),
+    );
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.y = 0.03;
+    group.add(pool);
     return group;
+  }
+
+  /** Washi paper over a lattice: the screen pattern seen in the firebox. */
+  private shojiTexture(): THREE.Texture {
+    return this.canvasTexture(128, (ctx) => {
+      const g = ctx.createRadialGradient(64, 70, 4, 64, 64, 80);
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(1, '#8a6a4a');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+      ctx.strokeStyle = 'rgba(30,18,8,0.85)';
+      ctx.lineWidth = 6;
+      for (const t of [42, 86]) {
+        ctx.beginPath();
+        ctx.moveTo(t, 0);
+        ctx.lineTo(t, 128);
+        ctx.moveTo(0, t);
+        ctx.lineTo(128, t);
+        ctx.stroke();
+      }
+      ctx.lineWidth = 12;
+      ctx.strokeRect(0, 0, 128, 128);
+    });
   }
 
   /** Soft beams of light coming down through the canopy. */
@@ -713,7 +799,7 @@ export class ForestWorld {
       const per = this.options.lite ? 140 : 320;
       for (const source of meshes) {
         const material = source.material as THREE.MeshStandardMaterial;
-        material.side = THREE.DoubleSide;
+        this.naturalFoliage(material);
         const geometry = source.geometry.clone();
         geometry.applyMatrix4(new THREE.Matrix4().makeTranslation(
           -source.position.x, -source.position.y, -source.position.z,
@@ -764,6 +850,8 @@ export class ForestWorld {
       });
     }
 
+    this.loadScanned(rand);
+
     this.pending++;
     this.gltf.load(ASSETS + 'models/dead_tree_trunk/dead_tree_trunk_1k.gltf', (gltf) => {
       this.pending--;
@@ -785,6 +873,167 @@ export class ForestWorld {
         this.scene.add(log);
       }
     });
+  }
+
+  /**
+   * Scanned foliage reads as plastic when it is too saturated, too even and
+   * lit from both sides at full strength. Calm it down to match the photo.
+   */
+  private naturalFoliage(material: THREE.MeshStandardMaterial): void {
+    material.side = THREE.DoubleSide;
+    material.color.set('#c2c6ae');
+    material.roughness = 0.95;
+    material.envMapIntensity = 0.55;
+    if (material.transparent || material.alphaMap || material.alphaTest > 0) {
+      material.transparent = false;
+      material.alphaTest = 0.45;
+      material.alphaToCoverage = true;
+    }
+    material.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+        // Pull saturation down and let the undersides fall into shadow.
+        float luma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+        diffuseColor.rgb = mix(vec3(luma), diffuseColor.rgb, 0.72);
+        diffuseColor.rgb *= gl_FrontFacing ? 1.0 : 0.6;`,
+      );
+    };
+    material.needsUpdate = true;
+  }
+
+  /**
+   * Loads a Poly Haven scan and lays copies of it out as instanced meshes.
+   * The model is first centred and scaled so its largest side is 1 m, which
+   * makes the sizes passed in real metres whatever the scan's own units.
+   */
+  private scatter(
+    name: string,
+    spots: { x: number; z: number; size: number; height?: number; sink?: number; ry: number; tilt?: number }[],
+    tune?: (material: THREE.MeshStandardMaterial) => void,
+    shadows = true,
+  ): void {
+    this.pending++;
+    this.gltf.load(ASSETS + `models/${name}/${name}_1k.gltf`, (gltf) => {
+      this.pending--;
+      gltf.scene.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(gltf.scene);
+      const size = box.getSize(new THREE.Vector3());
+      const centre = box.getCenter(new THREE.Vector3());
+      const unit = 1 / Math.max(size.x, size.y, size.z);
+      const normalise = new THREE.Matrix4()
+        .makeScale(unit, unit, unit)
+        .multiply(new THREE.Matrix4().makeTranslation(-centre.x, -box.min.y, -centre.z));
+
+      const tuned = new Set<THREE.Material>();
+      gltf.scene.traverse((o) => {
+        const source = o as THREE.Mesh;
+        if (!source.isMesh) return;
+        const geometry = source.geometry.clone();
+        geometry.applyMatrix4(new THREE.Matrix4().multiplyMatrices(normalise, source.matrixWorld));
+        const material = source.material as THREE.MeshStandardMaterial;
+        if (tune && !tuned.has(material)) {
+          tune(material);
+          tuned.add(material);
+        }
+        const mesh = new THREE.InstancedMesh(geometry, material, spots.length);
+        spots.forEach((spot, i) => {
+          const height = spot.height ?? spot.size;
+          mesh.setMatrixAt(
+            i,
+            new THREE.Matrix4().compose(
+              new THREE.Vector3(spot.x, -(spot.sink ?? 0) * height * size.y * unit, spot.z),
+              new THREE.Quaternion().setFromEuler(new THREE.Euler(spot.tilt ?? 0, spot.ry, (spot.tilt ?? 0) * 0.7)),
+              new THREE.Vector3(spot.size, height, spot.size),
+            ),
+          );
+        });
+        mesh.castShadow = shadows && !this.options.lite;
+        mesh.receiveShadow = true;
+        this.scene.add(mesh);
+      });
+    });
+  }
+
+  /** Scanned stepping stones, boulders, small rocks, stumps, shrubs and grass. */
+  private loadScanned(rand: () => number): void {
+    const lite = this.options.lite;
+    const clear = this.options.stops.map((s) => s.z);
+    const nearStop = (x: number, z: number, r: number) =>
+      clear.some((cz) => Math.hypot(x - pathX(cz), z - cz) < r);
+
+    // Stepping stones: one flat scanned stone, squashed, turned and resized
+    // so each reads as a different stone.
+    const steps = [];
+    for (let z = START_Z; z > END_Z - 6; z -= 0.95 + rand() * 0.3) {
+      steps.push({
+        x: pathX(z) + (rand() - 0.5) * 0.4,
+        z: z + (rand() - 0.5) * 0.15,
+        size: 0.8 + rand() * 0.3,
+        height: 0.2 + rand() * 0.06,
+        sink: 0.25,
+        ry: rand() * Math.PI * 2,
+      });
+    }
+    this.scatter('stone_01', steps, (m) => {
+      // The scan is a warm sandstone; grey it towards the granite of the lanterns.
+      m.color.set('#9a9c97');
+      m.envMapIntensity = 0.6;
+      m.onBeforeCompile = (shader) => {
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+          float luma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+          diffuseColor.rgb = mix(vec3(luma), diffuseColor.rgb, 0.35);`,
+        );
+      };
+    });
+
+    // Boulders and rocks off the path.
+    const rocks = (n: number, near: number, far: number, min: number, max: number) => {
+      const out = [];
+      for (let i = 0, tries = 0; i < n && tries < n * 10; tries++) {
+        const z = THREE.MathUtils.lerp(10, -100, rand());
+        const side = rand() < 0.5 ? -1 : 1;
+        const x = pathX(z) + side * THREE.MathUtils.lerp(near, far, Math.pow(rand(), 1.3));
+        if (nearStop(x, z, 3.5)) continue;
+        const size = THREE.MathUtils.lerp(min, max, rand());
+        out.push({ x, z, size, height: size * (0.7 + rand() * 0.5), sink: 0.2, ry: rand() * Math.PI * 2, tilt: (rand() - 0.5) * 0.3 });
+        i++;
+      }
+      return out;
+    };
+    const stoneTint = (m: THREE.MeshStandardMaterial) => (m.color.set('#a9a99c'), (m.envMapIntensity = 0.6));
+    // Phones skip the heaviest scans (boulders, stumps, grass) to keep the download small.
+    if (!lite) this.scatter('boulder_01', rocks(9, 4, 16, 1.6, 3.2), stoneTint);
+    this.scatter('rock_07', rocks(lite ? 10 : 18, 1.6, 12, 0.5, 1.2), stoneTint);
+    this.scatter('rock_09', rocks(lite ? 14 : 26, 1.2, 10, 0.25, 0.6), stoneTint);
+
+    // A few cut stumps: someone has tended this forest.
+    const stumps = [];
+    for (let i = 0; i < (lite ? 4 : 8); i++) {
+      const z = THREE.MathUtils.lerp(4, -90, (i + rand() * 0.6) / 8);
+      const side = i % 2 ? 1 : -1;
+      const x = pathX(z) + side * THREE.MathUtils.lerp(3.5, 9, rand());
+      if (nearStop(x, z, 4)) continue;
+      stumps.push({ x, z, size: 0.9 + rand() * 0.6, ry: rand() * Math.PI * 2 });
+    }
+    if (!lite) this.scatter('tree_stump_01', stumps, (m) => (m.envMapIntensity = 0.6));
+
+    // Low shrubs and tufts of grass so the floor is not just ferns.
+    const plants = (n: number, near: number, far: number, min: number, max: number) => {
+      const out = [];
+      for (let i = 0; i < n; i++) {
+        const z = THREE.MathUtils.lerp(12, -100, rand());
+        const side = rand() < 0.5 ? -1 : 1;
+        const x = pathX(z) + side * THREE.MathUtils.lerp(near, far, Math.pow(rand(), 1.6));
+        out.push({ x, z, size: THREE.MathUtils.lerp(min, max, rand()), ry: rand() * Math.PI * 2 });
+      }
+      return out;
+    };
+    const foliage = (m: THREE.MeshStandardMaterial) => this.naturalFoliage(m);
+    this.scatter('shrub_04', plants(lite ? 60 : 140, 1.2, 14, 0.5, 1.1), foliage, false);
+    if (!lite) this.scatter('grass_medium_01', plants(220, 0.7, 12, 0.5, 1.0), foliage, false);
   }
 
   /**
@@ -873,7 +1122,9 @@ export class ForestWorld {
     }
 
     for (const [i, glow] of this.glows.entries()) {
-      glow.material.opacity = 0.42 + 0.08 * Math.sin(elapsed * 3.1 + i * 1.7);
+      // Two out-of-step waves read as a flame rather than a pulse.
+      glow.material.opacity =
+        0.4 + 0.07 * Math.sin(elapsed * 3.1 + i * 1.7) + 0.04 * Math.sin(elapsed * 7.3 + i * 4.1);
     }
 
     if (this.grainPass) this.grainPass.uniforms['time'].value = elapsed % 100;

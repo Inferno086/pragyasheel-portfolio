@@ -6,7 +6,7 @@ import { Profile } from '../models';
  * ============================================================================
  * Written to be replaced. The shape is final; the facts are not.
  *
- * Anything marked [confirm] is an inference from the photographs in Content/
+ * Anything marked [confirm] is an inference from the photographs in public/img/
  * and should be checked with Pragyasheel before this goes public. Replace the
  * values here and every page updates - no template needs touching (SRS 25).
  *
@@ -49,7 +49,7 @@ export const PROFILE: Profile = {
   /**
    * Not his own words about himself. His classmates went round the room
    * writing a few words for each person, and this was the list on the board
-   * for him (Content/ image 4). Generic by design - the same exercise was
+   * for him (public/img/pragyasheel-whiteboard.jpg). Generic by design - the same exercise was
    * done for everyone - so treat it as colour, not as self-description.
    */
   traits: [
