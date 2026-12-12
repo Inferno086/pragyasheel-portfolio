@@ -442,31 +442,7 @@ export class ForestWorld {
       normalScale: new THREE.Vector2(1.6, 1.6),
       transparent: true,
     });
-    // Trunks fade smoothly into the photograph's own trunks past about 22 m,
-    // and darken with damp moss near the ground.
-    material.onBeforeCompile = (shader) => {
-      shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vWorldPos;')
-        .replace(
-          '#include <worldpos_vertex>',
-          '#include <worldpos_vertex>\nvWorldPos = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;',
-        );
-      shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vWorldPos;')
-        .replace(
-          '#include <map_fragment>',
-          `#include <map_fragment>
-          float damp = 1.0 - smoothstep(0.0, 1.8, vWorldPos.y);
-          diffuseColor.rgb *= mix(1.0, 0.6, damp);
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.72, 0.92, 0.55), damp * 0.7);`,
-        )
-        .replace(
-          '#include <dithering_fragment>',
-          `#include <dithering_fragment>
-          float trunkDist = distance(vWorldPos.xz, cameraPosition.xz);
-          gl_FragColor.a *= 1.0 - smoothstep(22.0, 36.0, trunkDist);`,
-        );
-    };
+    this.forestShader(material, true);
 
     const clear = this.options.stops.map((s) => s.z);
     const spots: THREE.Matrix4[] = [];
@@ -495,6 +471,21 @@ export class ForestWorld {
       );
     }
 
+    // Trees near the path are real scanned pines; the far ones, which fade
+    // into the photo anyway, stay as cheap procedural trunks.
+    const near: THREE.Vector3[] = [];
+    const far: THREE.Matrix4[] = [];
+    for (const m of spots) {
+      const pos = new THREE.Vector3().setFromMatrixPosition(m);
+      if (Math.abs(pos.x - pathX(pos.z)) < (lite ? 9 : 15)) near.push(pos);
+      else far.push(m);
+    }
+    this.realTrees(near, rand, () => this.proceduralTrunks(near.map((p) => new THREE.Matrix4().makeTranslation(p.x, 0, p.z).scale(new THREE.Vector3(0.35, 1, 0.35))), material, rand));
+    this.proceduralTrunks(far, material, rand);
+  }
+
+  private proceduralTrunks(spots: THREE.Matrix4[], material: THREE.Material, rand: () => number): void {
+    const lite = this.options.lite;
     const variants = [0, 1, 2].map(() => this.trunkGeometry(rand));
     variants.forEach((geometry, v) => {
       const mine = spots.filter((_, i) => i % variants.length === v);
@@ -504,6 +495,105 @@ export class ForestWorld {
       trunks.receiveShadow = true;
       this.scene.add(trunks);
     });
+  }
+
+  /**
+   * Shared tree shading: fade smoothly into the photograph's own trees past
+   * about 22 m (no speckle), and optionally darken with damp moss near the
+   * ground. Works for instanced meshes.
+   */
+  private forestShader(material: THREE.Material, moss: boolean): void {
+    material.transparent = true;
+    material.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vWorldPos;')
+        .replace(
+          '#include <worldpos_vertex>',
+          `#include <worldpos_vertex>
+          #ifdef USE_INSTANCING
+            vWorldPos = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
+          #else
+            vWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+          #endif`,
+        );
+      let fragment = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWorldPos;');
+      if (moss) {
+        fragment = fragment.replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+          float damp = 1.0 - smoothstep(0.0, 1.8, vWorldPos.y);
+          diffuseColor.rgb *= mix(1.0, 0.6, damp);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.72, 0.92, 0.55), damp * 0.7);`,
+        );
+      }
+      shader.fragmentShader = fragment.replace(
+        '#include <dithering_fragment>',
+        `#include <dithering_fragment>
+        float treeDist = distance(vWorldPos.xz, cameraPosition.xz);
+        gl_FragColor.a *= 1.0 - smoothstep(22.0, 36.0, treeDist);`,
+      );
+    };
+    material.needsUpdate = true;
+  }
+
+  /**
+   * Real trees: Poly Haven's scanned pine (three shapes), cut down for the
+   * web. Trunks and branches are kept, needles are thinned to sparse tufts so
+   * the crowns read as misty, and phones skip the needles altogether.
+   */
+  private realTrees(spots: THREE.Vector3[], rand: () => number, fallback: () => void): void {
+    const lite = this.options.lite;
+    this.pending++;
+    this.gltf.load(
+      ASSETS + 'models/pine_tree_01/pine_tree_01_web.gltf',
+      (gltf) => {
+        this.pending--;
+        gltf.scene.updateMatrixWorld(true);
+        const shapes = gltf.scene.children;
+        const tuned = new Set<THREE.Material>();
+        shapes.forEach((shape, v) => {
+          const mine = spots.filter((_, i) => i % shapes.length === v);
+          const places = mine.map((p) =>
+            new THREE.Matrix4().compose(
+              p,
+              new THREE.Quaternion().setFromEuler(new THREE.Euler((rand() - 0.5) * 0.04, rand() * Math.PI * 2, (rand() - 0.5) * 0.04)),
+              new THREE.Vector3().setScalar(0.95 + rand() * 0.45),
+            ),
+          );
+          shape.traverse((o) => {
+            const source = o as THREE.Mesh;
+            if (!source.isMesh) return;
+            const material = source.material as THREE.MeshStandardMaterial;
+            const needles = material.name.includes('twig');
+            if (needles && lite) return;
+            if (!tuned.has(material)) {
+              tuned.add(material);
+              material.envMapIntensity = 0.6;
+              if (needles) {
+                material.color.set('#9aa48c');
+              } else {
+                material.color.set('#c4bcb0');
+              }
+              this.forestShader(material, !needles);
+            }
+            // The scan's own node transform (including quantisation scale) is
+            // folded into each instance's matrix.
+            const local = source.matrixWorld;
+            const mesh = new THREE.InstancedMesh(source.geometry, material, places.length);
+            places.forEach((m, i) => mesh.setMatrixAt(i, new THREE.Matrix4().multiplyMatrices(m, local)));
+            mesh.castShadow = !lite && !needles;
+            mesh.receiveShadow = true;
+            mesh.frustumCulled = false;
+            this.scene.add(mesh);
+          });
+        });
+      },
+      undefined,
+      () => {
+        this.pending--;
+        fallback();
+      },
+    );
   }
 
   /** A weathered stone torii at the foot of the path. */
@@ -796,7 +886,7 @@ export class ForestWorld {
       gltf.scene.traverse((o) => {
         if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh);
       });
-      const per = this.options.lite ? 140 : 320;
+      const per = this.options.lite ? 200 : 520;
       for (const source of meshes) {
         const material = source.material as THREE.MeshStandardMaterial;
         this.naturalFoliage(material);
@@ -1032,8 +1122,20 @@ export class ForestWorld {
       return out;
     };
     const foliage = (m: THREE.MeshStandardMaterial) => this.naturalFoliage(m);
-    this.scatter('shrub_04', plants(lite ? 60 : 140, 1.2, 14, 0.5, 1.1), foliage, false);
-    if (!lite) this.scatter('grass_medium_01', plants(220, 0.7, 12, 0.5, 1.0), foliage, false);
+    this.scatter('shrub_04', plants(lite ? 90 : 240, 1.2, 14, 0.5, 1.1), foliage, false);
+    this.scatter('shrub_02', plants(lite ? 50 : 140, 1.6, 15, 0.5, 1.2), foliage, false);
+    this.scatter('celandine_01', plants(lite ? 60 : 180, 0.8, 9, 0.25, 0.45), foliage, false);
+    // Moss cushions hug the ground; a few fallen branches lie among them.
+    this.scatter('moss_01', plants(lite ? 40 : 110, 1.0, 12, 0.6, 1.4), foliage, false);
+    if (!lite) {
+      this.scatter('grass_medium_01', plants(420, 0.7, 12, 0.5, 1.0), foliage, false);
+      this.scatter(
+        'dry_branches_medium_01',
+        plants(40, 1.4, 10, 0.9, 1.8),
+        (m) => (m.color.set('#a59a8c'), (m.envMapIntensity = 0.5)),
+        false,
+      );
+    }
   }
 
   /**
